@@ -144,8 +144,9 @@ scrolling).
   is: sk 32 of siman 8 and sk 100 of siman 153 are missing there, and siman 36's
   Mishnat Sofrim appendix is not included.
 - The home photo is a placeholder.
-- No EAS project is linked yet, and `eas.json` has no content base URL
-  (`EXPO_PUBLIC_CONTENT_BASE_URL`) yet; native builds need one.
+- No EAS project is linked yet. Native builds read content from the deployed
+  site (`EXPO_PUBLIC_CONTENT_BASE_URL=https://halacha.baderech.app` in
+  `eas.json`; put the same line in `.env.local` for local runs).
 - `dist` is ~2.7k files / ~160 MB (content ~137 MB); Cloudflare allows 20k
   files and 25 MiB per file.
 
