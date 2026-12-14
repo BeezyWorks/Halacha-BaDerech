@@ -13,10 +13,24 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      # packages/design is a submodule (the public BeezyWorks/design-system).
+      # packages/design is a submodule (the public BeezyWorks/design-system);
+      # the private dictionary submodule is checked out in the next step.
       - uses: actions/checkout@v4
         with:
-          submodules: true
+          submodules: false
+
+      # packages/dictionary is the private BeezyWorks/dictionary; the default
+      # token can't read it, so it comes in over SSH with a read-only deploy key.
+      - name: Check out the private dictionary submodule
+        env:
+          DICTIONARY_DEPLOY_KEY: ${{ secrets.DICTIONARY_DEPLOY_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$DICTIONARY_DEPLOY_KEY" > ~/.ssh/dictionary
+          chmod 600 ~/.ssh/dictionary
+          git config --global url."git@github.com:BeezyWorks/dictionary.git".insteadOf https://github.com/BeezyWorks/dictionary.git
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/dictionary -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+          git submodule update --init --recursive
 
       - uses: pnpm/action-setup@v4
 
