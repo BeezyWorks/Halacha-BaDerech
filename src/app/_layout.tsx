@@ -7,6 +7,7 @@ import { Platform } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context'
 
+import { DictionaryRoot } from '@/features/dictionary/DictionaryRoot'
 import { SheetRoot } from '@/features/sheet/SheetRoot'
 import { ThemeRoot } from '@/navigation/ThemeRoot'
 
@@ -29,7 +30,7 @@ function RootNavigator() {
       }}
     >
       <StatusBar style={dark ? 'light' : 'dark'} />
-      <SheetRoot>
+      <SheetRoot Wrapper={DictionaryRoot}>
         <Stack screenOptions={{ headerShown: false }}>
           {/* Plain screens rather than full-screen modals: a native modal gives the safe area no top
               inset, which put their close buttons under the status bar. Search fades in over Home with

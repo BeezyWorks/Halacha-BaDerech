@@ -23,6 +23,7 @@
   },
   "dependencies": {
     "@beezyworks/design": "workspace:*",
+    "@beezyworks/dictionary": "workspace:*",
     "@expo-google-fonts/cardo": "^0.4.1",
     "@expo-google-fonts/frank-ruhl-libre": "^0.4.1",
     "@expo-google-fonts/noto-rashi-hebrew": "^0.4.2",

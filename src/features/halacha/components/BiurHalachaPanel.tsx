@@ -7,6 +7,7 @@ import { groupComments } from '../../reader/engine/commentary'
 import { workColor, WORK_ORDER } from '../colors'
 import type { SimanBundle } from '../content/types'
 import { worksById } from '../data/catalog'
+import { commentWords, mbWords } from '../words'
 import { MishnaBeruraSeifKatan } from './MishnaBeruraSeifKatan'
 
 interface BiurHalachaPanelProps {
@@ -40,10 +41,16 @@ export function BiurHalachaPanel({ bundle, seif, sk }: BiurHalachaPanelProps) {
       groups={groups}
       nameOf={nameOf}
       emptyText="אין ביאור הלכה על סעיף זה"
+      wordsFor={(work, c) => commentWords('sheet', bundle.sefer, bundle.siman, work, c)}
       renderTop={() => (
         <Stack paddingHorizontal="md" paddingVertical="sm" gap="sm">
           {pinned.map((u) => (
-            <MishnaBeruraSeifKatan key={u.n} unit={u} label={formatGematriya(u.n)} />
+            <MishnaBeruraSeifKatan
+              key={u.n}
+              unit={u}
+              label={formatGematriya(u.n)}
+              words={mbWords(`sheet:${seif}`, bundle.siman, u.n)}
+            />
           ))}
         </Stack>
       )}

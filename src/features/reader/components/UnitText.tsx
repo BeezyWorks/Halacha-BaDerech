@@ -2,6 +2,7 @@ import { SemanticColor, Text, type Typeface } from '@beezyworks/design'
 import React from 'react'
 
 import type { Run, SpanAnchor } from '../engine/types'
+import { Words, type WordsTarget, type WordStyle } from './Words'
 
 interface UnitTextProps {
   runs: Run[]
@@ -17,6 +18,8 @@ interface UnitTextProps {
   /** Tapping the leading mark (when the unit itself is not tappable). */
   onPressLabel?: () => void
   onPressSpan?: (span: SpanAnchor) => void
+  /** Makes every word long-pressable for the dictionary; `scope` must be unique per rendered copy. */
+  words?: WordsTarget
 }
 
 /**
@@ -34,6 +37,7 @@ export const UnitText = React.memo(function UnitText({
   onPress,
   onPressLabel,
   onPressSpan,
+  words,
 }: UnitTextProps) {
   const color = muted ? SemanticColor.TextSecondary : undefined
   return (
@@ -49,34 +53,45 @@ export const UnitText = React.memo(function UnitText({
           {`${label} `}
         </Text>
       ) : null}
-      {runs.map((run, i) => (
-        <React.Fragment key={i}>
-          <Text
-            content
-            secondary={muted || (run.hagah && !hagahInRashi)}
-            rashiScript={run.hagah && hagahInRashi}
-            typeface={run.hagah && !hagahInRashi ? hagahTypeface : undefined}
-            color={color}
-            underline={run.span?.color.text}
-            highlight={run.span?.color.tint}
-            onPress={run.span && onPressSpan ? () => onPressSpan(run.span!) : undefined}
-          >
-            {run.text}
-          </Text>
-          {run.labels.map((span) => (
-            <Text
-              key={span.key}
-              content
-              superscript
-              bold
-              color={span.color.text}
-              onPress={onPressSpan ? () => onPressSpan(span) : undefined}
-            >
-              {` ${span.label} `}
+      {runs.map((run, i) => {
+        const style: WordStyle = {
+          content: true,
+          secondary: muted || (run.hagah && !hagahInRashi),
+          rashiScript: run.hagah && hagahInRashi,
+          typeface: run.hagah && !hagahInRashi ? hagahTypeface : undefined,
+          color,
+        }
+        const onPressRun = run.span && onPressSpan ? () => onPressSpan(run.span!) : undefined
+        return (
+          <React.Fragment key={i}>
+            <Text {...style} onPress={onPressRun}>
+              {words ? (
+                <Words
+                  text={run.text}
+                  scope={`${words.scope}:${i}`}
+                  base={words.base}
+                  style={style}
+                  onPress={onPressRun ?? onPress}
+                />
+              ) : (
+                run.text
+              )}
             </Text>
-          ))}
-        </React.Fragment>
-      ))}
+            {run.labels.map((span) => (
+              <Text
+                key={span.key}
+                content
+                superscript
+                bold
+                color={span.color.text}
+                onPress={onPressSpan ? () => onPressSpan(span) : undefined}
+              >
+                {` ${span.label} `}
+              </Text>
+            ))}
+          </React.Fragment>
+        )
+      })}
     </Text>
   )
 })

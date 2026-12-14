@@ -135,6 +135,19 @@ same conventions.
 - The app is free/non-commercial, so CC-BY-NC versions are allowed;
   publisher-copyright versions never are.
 
+## Dictionary
+
+Long-press a word (web: hold or right-click) for the shared `@beezyworks/dictionary` card (git
+submodule `packages/dictionary`, BeezyWorks/dictionary; Mikros BaDerech and the mishna app use it too).
+A small card shows the gloss, and "More" opens the full entry. Both open in `SheetRoot`'s overlay, over
+the seif sheet if one is open. `features/dictionary/DictionaryRoot` wraps the app and its sheets
+(`SheetRoot Wrapper`). The reader engine's `Words` splits text into long-pressable spans by the
+package's token rule; `UnitText`, `CommentaryPanel` (`wordsFor`), `MishnaBeruraSeifKatan` and
+`Marginalia` take a `WordsTarget` from `halacha/words.ts`: a scope unique per rendered copy, a
+Sefaria ref (must be a real title, or Sefaria returns nothing) and a Hebrew label. **Online only**:
+the texts are unpointed and the shared lexicon is keyed by pointed forms, so lookups go to
+Sefaria's live dictionaries. Offline, the card says nothing was found.
+
 ## Reader engine (`src/features/reader`)
 
 Generic and structural, so the same engine can serve Mikros BaDerech, the
@@ -172,7 +185,6 @@ scrolling).
   is: sk 32 of siman 8 and sk 100 of siman 153 are missing there, and siman 36's
   Mishnat Sofrim appendix is not included.
 - No EAS project is linked yet.
-- Long-press dictionary is not built yet (the one online feature to come).
 - `dist` is ~2.7k files / ~160 MB (content ~137 MB); Cloudflare allows 20k
   files and 25 MiB per file.
 

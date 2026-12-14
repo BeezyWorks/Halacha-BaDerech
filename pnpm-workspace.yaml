@@ -27,3 +27,7 @@ minimumReleaseAgeExclude:
   - expo-modules-jsi@57.1.1
   - expo-router@57.0.23
   - expo@57.0.25
+
+overrides:
+  # The dictionary submodule peers on the design submodule; never fetch it from npm.
+  '@beezyworks/design': workspace:*

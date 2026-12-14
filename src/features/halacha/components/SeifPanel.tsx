@@ -7,10 +7,11 @@ import { UnitText } from '../../reader/components/UnitText'
 import { groupComments, worksWithComments } from '../../reader/engine/commentary'
 import { useCommentaryStore } from '../../settings/store/commentaryStore'
 import { workColor, WORK_ORDER } from '../colors'
-import type { SimanBundle } from '../content/types'
+import type { Comment, SimanBundle } from '../content/types'
 import { worksById } from '../data/catalog'
 import { useWorkSettings } from '../hooks/useWorkSettings'
 import { seifRuns } from '../runs'
+import { commentWords, seifWords } from '../words'
 
 interface SeifPanelProps {
   bundle: SimanBundle
@@ -53,6 +54,10 @@ export function SeifPanel({ bundle, seif, focus }: SeifPanelProps) {
     [bundle.commentary, seif, enabled],
   )
   const onToggle = useCallback((work: string) => toggleWork(sefer, work), [toggleWork, sefer])
+  const wordsFor = useCallback(
+    (work: string, c: Comment) => commentWords('sheet', sefer, siman, work, c),
+    [sefer, siman],
+  )
 
   return (
     <CommentaryPanel
@@ -61,6 +66,7 @@ export function SeifPanel({ bundle, seif, focus }: SeifPanelProps) {
       nameOf={nameOf}
       works={works}
       onToggleWork={onToggle}
+      wordsFor={wordsFor}
       emptyText={
         works.length === 0
           ? sefer === 'kitzur'
@@ -74,6 +80,7 @@ export function SeifPanel({ bundle, seif, focus }: SeifPanelProps) {
             runs={runs}
             hagahInRashi={remaInRashi}
             onPressSpan={(span) => focusComment(span.key)}
+            words={seifWords('sheet', sefer, siman, seif)}
           />
         </Stack>
       )}

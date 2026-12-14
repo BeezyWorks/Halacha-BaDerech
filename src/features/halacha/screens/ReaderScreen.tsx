@@ -318,6 +318,8 @@ function SimanBody({
         <Stack onLayout={(e) => register('body', e.nativeEvent.layout.y)}>
           {units.map((u) => {
             const blockProps = {
+              sefer,
+              siman,
               groups: groups.get(u.n) ?? NO_GROUPS,
               marginaliaOpen: openAll !== toggled.has(u.n),
               onToggleMarginalia: toggleMarginalia,

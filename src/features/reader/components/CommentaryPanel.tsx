@@ -12,6 +12,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { usePreferencesStore } from '../../settings/store/preferencesStore'
 import { useScrollRegistry } from '../hooks/useScrollRegistry'
 import type { CommentGroup, ReaderComment, WorkColor } from '../engine/types'
+import { Words, type WordsTarget, type WordStyle } from './Words'
 
 export interface PanelWork {
   id: string
@@ -34,7 +35,11 @@ interface CommentaryPanelProps {
   emptyText?: string
   /** Below the commentary: notes. */
   children?: React.ReactNode
+  /** Makes each comment's words long-pressable for the dictionary. */
+  wordsFor?: (work: string, comment: ReaderComment) => WordsTarget
 }
+
+const COMMENT_STYLE: WordStyle = { content: true, secondary: true }
 
 const FLASH_MS = 1800
 
@@ -53,6 +58,7 @@ export function CommentaryPanel({
   onToggleWork,
   emptyText,
   children,
+  wordsFor,
 }: CommentaryPanelProps) {
   const paneRatio = usePreferencesStore((s) => s.seifPaneRatio)
   const setPaneRatio = usePreferencesStore((s) => s.setSeifPaneRatio)
@@ -124,6 +130,7 @@ export function CommentaryPanel({
               </Text>
               {group.comments.map((c: ReaderComment) => {
                 const key = `${group.work}/${c.seif}/${c.sk}`
+                const words = wordsFor?.(group.work, c)
                 return (
                   <Stack
                     key={key}
@@ -141,7 +148,7 @@ export function CommentaryPanel({
                           {`${c.dh} `}
                         </Text>
                       ) : null}
-                      {c.text}
+                      {words ? <Words {...words} text={c.text} style={COMMENT_STYLE} /> : c.text}
                     </Text>
                   </Stack>
                 )

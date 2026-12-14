@@ -6,12 +6,15 @@ import type { CommentGroup } from '../../reader/engine/types'
 import { MishnaBeruraSeifKatan } from '../components/MishnaBeruraSeifKatan'
 import type { Comment, Unit } from '../content/types'
 import { mbBaseRuns, seifRuns, withoutNikud } from '../runs'
+import { mbWords, seifWords } from '../words'
 import { EnglishText } from './EnglishText'
 import { Marginalia } from './Marginalia'
 import type { Typography } from './useTypography'
 
 /** What every seif block shares. */
 export interface BlockProps {
+  sefer: string
+  siman: number
   groups: CommentGroup<Comment>[]
   marginaliaOpen: boolean
   onToggleMarginalia: (seif: number) => void
@@ -55,6 +58,8 @@ const ENGLISH_RULE = SemanticColor.AccentPrimary
 
 /** A seif of the Shulchan Aruch, Kitzur or Aruch HaShulchan: its text, then its English and nosei keilim. */
 export const SeifBlock = React.memo(function SeifBlock({
+  sefer,
+  siman,
   unit,
   enabled,
   comments,
@@ -85,9 +90,12 @@ export const SeifBlock = React.memo(function SeifBlock({
         hagahTypeface={typography.commentaryTypeface}
         onPressLabel={() => onOpenSeif(unit.n)}
         onPressSpan={() => !marginaliaOpen && onToggleMarginalia(unit.n)}
+        words={seifWords('reader', sefer, siman, unit.n)}
       />
       {english && unit.en ? <EnglishText text={unit.en} rule={ENGLISH_RULE} /> : null}
       <Marginalia
+        sefer={sefer}
+        siman={siman}
         groups={groups}
         open={marginaliaOpen}
         onToggle={() => onToggleMarginalia(unit.n)}
@@ -103,6 +111,8 @@ export const SeifBlock = React.memo(function SeifBlock({
  * seifim katanim as the main text, then the Biur Halacha on the seif.
  */
 export const MbSeifBlock = React.memo(function MbSeifBlock({
+  sefer,
+  siman,
   base,
   seifimKatanim,
   groups,
@@ -115,7 +125,11 @@ export const MbSeifBlock = React.memo(function MbSeifBlock({
   selected,
   typography,
   register,
-}: BlockProps & { base: Unit; seifimKatanim: Unit[]; onPressSk: (seif: number, sk: number) => void }) {
+}: BlockProps & {
+  base: Unit
+  seifimKatanim: Unit[]
+  onPressSk: (seif: number, sk: number) => void
+}) {
   const runs = useMemo(() => mbBaseRuns(base, seifimKatanim), [base, seifimKatanim])
   return (
     <SeifFrame n={base.n} selected={selected} register={register}>
@@ -127,14 +141,21 @@ export const MbSeifBlock = React.memo(function MbSeifBlock({
         hagahTypeface={typography.commentaryTypeface}
         onPressLabel={() => onOpenSeif(base.n)}
         onPressSpan={(span) => onPressSk(base.n, span.sk)}
+        words={seifWords('reader', 'oc', siman, base.n)}
       />
       {seifimKatanim.map((sk) => (
         <Stack key={sk.n} gap="xs" onLayout={(e) => register(`sk:${sk.n}`, e.nativeEvent.layout.y)}>
-          <MishnaBeruraSeifKatan unit={sk} label={sk.n ? formatGematriya(sk.n) : ''} />
+          <MishnaBeruraSeifKatan
+            unit={sk}
+            label={sk.n ? formatGematriya(sk.n) : ''}
+            words={mbWords(`reader:${base.n}`, siman, sk.n)}
+          />
           {english && sk.en ? <EnglishText text={sk.en} rule={ENGLISH_RULE} /> : null}
         </Stack>
       ))}
       <Marginalia
+        sefer={sefer}
+        siman={siman}
         groups={groups}
         open={marginaliaOpen}
         onToggle={() => onToggleMarginalia(base.n)}
