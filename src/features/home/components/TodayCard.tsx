@@ -13,39 +13,42 @@ const hebrewDay = (date: Date) => new HDate(date).renderGematriya(true).split(' 
 export function TodayCard({ date, readings }: { date: Date; readings: YomiReading[] }) {
   const router = useRouter()
   return (
-    <Stack background={SemanticColor.SurfaceCard} radius="lg" padding="sm" gap="xs" shadow="card">
+    <Stack background={SemanticColor.SurfaceCard} radius="lg" padding="sm" gap="xs" shadow="card" grow>
       <Stack paddingHorizontal="xs">
         <Text variant="caption" color={SemanticColor.TextSecondary}>
           {`Today · ${hebrewDay(date)}`}
         </Text>
       </Stack>
       {readings.map((r) => (
-        <Touchable
-          key={r.id}
-          accessibilityRole="button"
-          accessibilityLabel={`${r.name} ${r.range}`}
-          onPress={() => router.push(simanHref(r.start.sefer, r.start.siman, r.start.seif, r.sk))}
-        >
-          <Stack
-            direction="row"
-            align="center"
-            gap="xs"
-            background={SemanticColor.SurfaceHighlight}
-            radius="md"
-            paddingHorizontal="sm"
-            paddingVertical="xs"
+        // Each reading is a whole row to tap, as tall as a finger needs; the chevron leads on, at the left.
+        <Stack key={r.id} grow>
+          <Touchable
+            accessibilityRole="button"
+            accessibilityLabel={`${r.name} ${r.range}`}
+            onPress={() => router.push(simanHref(r.start.sefer, r.start.siman, r.start.seif, r.sk))}
           >
-            <Stack grow width={0}>
-              <Text variant="caption" color={SemanticColor.TextSecondary} numberOfLines={1}>
-                {r.name}
-              </Text>
-              <Text variant="label" bold numberOfLines={1}>
-                {r.range}
-              </Text>
+            <Stack
+              direction="rowReverse"
+              align="center"
+              gap="xs"
+              minHeight={44}
+              background={SemanticColor.SurfaceHighlight}
+              radius="md"
+              paddingHorizontal="sm"
+              paddingVertical="xs"
+            >
+              <Stack grow width={0}>
+                <Text variant="caption" color={SemanticColor.TextSecondary} numberOfLines={1}>
+                  {r.name}
+                </Text>
+                <Text variant="label" bold numberOfLines={1}>
+                  {r.range}
+                </Text>
+              </Stack>
+              <Icon name="chevron-left" size={16} color={SemanticColor.TextAccent} />
             </Stack>
-            <Icon name="chevron-left" size={16} color={SemanticColor.TextAccent} />
-          </Stack>
-        </Touchable>
+          </Touchable>
+        </Stack>
       ))}
     </Stack>
   )

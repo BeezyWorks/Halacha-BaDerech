@@ -92,14 +92,30 @@ export function SimanPill({
         <Stack
           background={SemanticColor.SurfaceCard}
           radius="lg"
-          padding="md"
-          gap="sm"
+          padding={12}
+          gap={12}
           shadow="raised"
           width="100%"
           maxWidth={420}
         >
+          {/* As in the mockup: which siman and how many seifim, the notes legend, the grid, and a way to other simanim. */}
+          <Stack direction="row" align="center" justify="spaceBetween">
+            {marked.size ? (
+              <Stack direction="row" align="center" gap="xs">
+                <Stack width={6} height={6} radius="full" background={SemanticColor.AccentPrimary} />
+                <Text variant="caption" color={SemanticColor.TextSecondary}>
+                  your notes
+                </Text>
+              </Stack>
+            ) : (
+              <Stack />
+            )}
+            <Text variant="label" bold>
+              {`סימן ${formatGematriya(siman)} · ${seifim.length} סעיפים`}
+            </Text>
+          </Stack>
           <RtlScope>
-            <Grid columns={9} gap="xs" rtl>
+            <Grid columns={9} gap={6} rtl>
               {seifim.map((n) => {
                 const on = n === seif
                 return (
@@ -107,8 +123,8 @@ export function SimanPill({
                     <Stack
                       align="center"
                       justify="center"
-                      height={34}
-                      radius="sm"
+                      height={36}
+                      radius="md"
                       background={on ? SemanticColor.AccentPrimary : SemanticColor.SurfaceHighlight}
                     >
                       <Text variant="label" bold={on} color={on ? SemanticColor.TextOnAccent : undefined}>
@@ -123,14 +139,16 @@ export function SimanPill({
               })}
             </Grid>
           </RtlScope>
-          <Touchable accessibilityRole="button" onPress={onPickSiman}>
-            <Stack direction="row" align="center" justify="center" gap="xs" paddingTop="xs">
-              <Text variant="label" color={SemanticColor.TextAccent}>
-                Other simanim
-              </Text>
-              <Icon name="chevron-right" size={14} color={SemanticColor.TextAccent} />
-            </Stack>
-          </Touchable>
+          <Stack borderTopWidth="hairline" borderColor={SemanticColor.BorderDefault} paddingTop="sm">
+            <Touchable accessibilityRole="button" onPress={onPickSiman}>
+              <Stack direction="row" align="center" gap="xs" paddingVertical="xs">
+                <Text variant="label" bold color={SemanticColor.TextAccent}>
+                  Other simanim
+                </Text>
+                <Icon name="chevron-right" size={14} color={SemanticColor.TextAccent} />
+              </Stack>
+            </Touchable>
+          </Stack>
         </Stack>
       ) : null}
       <Stack

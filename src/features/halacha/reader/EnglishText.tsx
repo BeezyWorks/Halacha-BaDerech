@@ -21,7 +21,7 @@ export function EnglishScope({ children }: { children: React.ReactNode }) {
     [content, english],
   )
   return (
-    <DesignSystemProvider mode={mode} brand={brand} content={selection} headerTypeface={HeaderTypeface.Cardo}>
+    <DesignSystemProvider mode={mode} brand={brand} content={selection} headerTypeface={HeaderTypeface.FrankRuhlLibre}>
       {children}
     </DesignSystemProvider>
   )

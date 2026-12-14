@@ -1,6 +1,6 @@
 import {
   Chip,
-  ChipScroller,
+  GlassIconButton,
   ListRow,
   RtlScope,
   Screen,
@@ -10,6 +10,7 @@ import {
   Stack,
   Text,
   Touchable,
+  Icon,
 } from '@beezyworks/design'
 import { useRouter } from 'expo-router'
 import React, { useEffect, useMemo, useState } from 'react'
@@ -37,7 +38,7 @@ const GROUPS = [
 type Filter = 'all' | (typeof GROUPS)[number]['id'] | 'notes'
 
 const ALL_SEFARIM = GROUPS.flatMap((g) => g.sefarim)
-const PAGE = 10
+/** Hits a group shows under All before "Show N more" (which shows the rest). */
 const PREVIEW = 3
 
 interface Hit {
@@ -87,7 +88,7 @@ function HitRow({ hit, words }: { hit: Hit; words: string[] }) {
         router.push(mb ? simanHref('mb', hit.siman, undefined, hit.n) : simanHref(hit.sefer, hit.siman, hit.n))
       }
     >
-      <Stack gap="xs" paddingVertical="sm" borderBottomWidth="hairline" borderColor={SemanticColor.BorderDefault}>
+      <Stack gap="xs" padding="sm" radius="md" background={SemanticColor.SurfaceCard} shadow="card">
         <Text variant="label" bold color={SemanticColor.TextAccent}>
           {where}
         </Text>
@@ -115,46 +116,39 @@ function Group({
   hits,
   words,
   initial,
-  onOnly,
 }: {
   label: string
   unit: string
   hits: Hit[]
   words: string[]
-  initial: number
-  onOnly?: () => void
+  /** How many to show before "Show N more"; undefined shows them all. */
+  initial?: number
 }) {
-  const [shown, setShown] = useState(initial)
-  useEffect(() => setShown(initial), [hits, initial])
+  const [all, setAll] = useState(false)
+  useEffect(() => setAll(false), [hits])
   if (!hits.length) return null
-  const more = Math.min(PAGE, hits.length - shown)
+  const shown = all || initial === undefined ? hits.length : Math.min(initial, hits.length)
+  const more = hits.length - shown
   return (
-    <Stack gap="xs">
-      <Stack direction="row" align="center" justify="spaceBetween">
-        <Text variant="headline">{`${label} · ${hits.length} ${unit}`}</Text>
-        {onOnly ? (
-          <Touchable accessibilityRole="button" onPress={onOnly}>
-            <Text variant="label" color={SemanticColor.TextAccent}>{`Only ${label} ›`}</Text>
-          </Touchable>
-        ) : null}
-      </Stack>
+    <Stack gap="sm">
+      <Text variant="label" bold color={SemanticColor.TextSecondary} align="right">
+        {`${label} · ${hits.length} ${unit}`}
+      </Text>
       {hits.slice(0, shown).map((h) => (
         <HitRow key={`${h.sefer}/${h.siman}/${h.n}`} hit={h} words={words} />
       ))}
-      <Stack direction="row" gap="md" paddingTop="xs">
-        {more > 0 ? (
-          <Touchable accessibilityRole="button" onPress={() => setShown((n) => n + PAGE)}>
-            <Text variant="label" color={SemanticColor.TextAccent}>{`Show ${more} more`}</Text>
+      {more > 0 || all ? (
+        <Stack direction="row">
+          <Touchable accessibilityRole="button" onPress={() => setAll((a) => !a)}>
+            <Stack direction="row" align="center" gap="xs" paddingVertical="xs">
+              <Text variant="label" bold color={SemanticColor.TextAccent}>
+                {all ? 'Show less' : `Show ${more} more`}
+              </Text>
+              <Icon name={all ? 'chevron-up' : 'chevron-down'} size={14} color={SemanticColor.TextAccent} />
+            </Stack>
           </Touchable>
-        ) : null}
-        {shown > initial ? (
-          <Touchable accessibilityRole="button" onPress={() => setShown(initial)}>
-            <Text variant="label" color={SemanticColor.TextAccent}>
-              Show less
-            </Text>
-          </Touchable>
-        ) : null}
-      </Stack>
+        </Stack>
+      ) : null}
     </Stack>
   )
 }
@@ -179,7 +173,7 @@ export function SearchScreen() {
   const hilchos = useMemo(
     () =>
       trimmed.length > 1
-        ? (['oc', 'yd', 'eh', 'cm'] as const).flatMap((c) =>
+        ? (['oc', 'yd', 'eh', 'cm', 'kitzur'] as const).flatMap((c) =>
             hilchosOf(c)
               .map((h, i) => ({ chelek: c, i, h }))
               .filter(({ h }) => h.title.includes(trimmed)),
@@ -200,7 +194,8 @@ export function SearchScreen() {
 
   return (
     <Screen width="content">
-      <Stack direction="row" align="center" gap="sm" paddingHorizontal="md" paddingVertical="sm">
+      {/* Laid out as Home's top row, so the field stays where it was as this screen fades in. */}
+      <Stack direction="row" align="center" gap="sm" paddingHorizontal="md" paddingTop="md" paddingBottom="sm">
         <Stack grow width={0}>
           <SearchField
             autoFocus
@@ -210,17 +205,19 @@ export function SearchScreen() {
             onChangeText={setQuery}
           />
         </Stack>
-        <Touchable accessibilityRole="button" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}>
-          <Text variant="bodyStrong" color={SemanticColor.TextAccent}>
-            Cancel
-          </Text>
-        </Touchable>
+        <GlassIconButton
+          inline
+          name="close"
+          accessibilityLabel="Close search"
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+        />
       </Stack>
-      <ChipScroller rtl gap="xs" padding="sm">
+      {/* The filters wrap, right to left with All first. */}
+      <Stack direction="rowReverse" wrap gap="xs" paddingHorizontal="md" paddingBottom="xs">
         {chips.map((c) => (
           <Chip key={c.id} label={c.label} selected={filter === c.id} onPress={() => setFilter(c.id)} />
         ))}
-      </ChipScroller>
+      </Stack>
       <ScrollStack padding="md" gap="lg" keyboardShouldPersistTaps="handled">
         <RtlScope>
           <Stack gap="lg">
@@ -229,30 +226,34 @@ export function SearchScreen() {
             ) : null}
             {filter === 'all' && (headings.length || hilchos.length) ? (
               <Stack gap="xs">
-                <Text variant="label" color={SemanticColor.TextSecondary}>
+                <Text variant="label" bold color={SemanticColor.TextSecondary} align="right">
                   Headings
                 </Text>
-                {hilchos.map(({ chelek, i, h }) => (
-                  <ListRow
-                    key={`${chelek}/${i}`}
-                    rtl
-                    title={h.title}
-                    subtitle={seferById(chelek)?.he}
-                    showChevron
-                    onPress={() => router.push(hilchosHref(chelek, i))}
-                  />
-                ))}
-                {headings.map((e) => (
-                  <ListRow
-                    key={`${e.sefer}/${e.n}`}
-                    rtl
-                    title={`${seferShortName(e.sefer)} ${gematria(e.n)}`}
-                    subtitle={e.title}
-                    showChevron
-                    dimmed={!e.covered}
-                    onPress={e.covered ? () => router.push(simanHref(e.sefer, e.n)) : undefined}
-                  />
-                ))}
+                <Stack background={SemanticColor.SurfaceCard} radius="lg" paddingHorizontal="md" shadow="card">
+                  {hilchos.map(({ chelek, i, h }, n) => (
+                    <ListRow
+                      key={`${chelek}/${i}`}
+                      rtl
+                      isLast={!headings.length && n === hilchos.length - 1}
+                      title={h.title}
+                      subtitle={seferById(chelek)?.he}
+                      showChevron
+                      onPress={() => router.push(hilchosHref(chelek, i))}
+                    />
+                  ))}
+                  {headings.map((e, n) => (
+                    <ListRow
+                      key={`${e.sefer}/${e.n}`}
+                      rtl
+                      isLast={n === headings.length - 1}
+                      title={`${seferShortName(e.sefer)} ${gematria(e.n)}`}
+                      subtitle={e.title}
+                      showChevron
+                      dimmed={!e.covered}
+                      onPress={e.covered ? () => router.push(simanHref(e.sefer, e.n)) : undefined}
+                    />
+                  ))}
+                </Stack>
               </Stack>
             ) : null}
             {hits
@@ -263,14 +264,15 @@ export function SearchScreen() {
                     unit={g.unit}
                     hits={hits[g.id] ?? []}
                     words={words}
-                    initial={filter === 'all' ? PREVIEW : PAGE}
-                    onOnly={filter === 'all' ? () => setFilter(g.id) : undefined}
+                    initial={filter === 'all' ? PREVIEW : undefined}
                   />
                 ))
               : null}
             {(filter === 'all' || filter === 'notes') && noteHits.length ? (
               <Stack gap="xs">
-                <Text variant="headline">{`My notes · ${noteHits.length}`}</Text>
+                <Text variant="label" bold color={SemanticColor.TextSecondary} align="right">
+                  {`My notes · ${noteHits.length}`}
+                </Text>
                 {noteHits.map((n) => (
                   <ListRow
                     key={n.id}

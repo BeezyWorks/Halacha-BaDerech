@@ -24,9 +24,12 @@ same conventions.
   array/object from a store selector — select the stable slice and derive in
   `useMemo` (see `NoteInlineEditor`).
 - **Navigation.** One flat root stack, as in Limud (no tabs): `/` Home,
-  `/[sefer]` (a chelek's hilchos, or the Kitzur's simanim),
+  `/[sefer]` (a sefer's simanim under its hilchos),
   `/[sefer]/hilchos/[index]`, `/[sefer]/[siman]?seif=&sk=` the reader,
-  `/search`, `/appearance` (full-screen modals), `/saved`, `/settings`.
+  `/search` (fades in over Home), `/appearance` (slides up), `/saved`,
+  `/settings`. Not native full-screen modals: those got no top safe-area
+  inset. The reader's work switch changes the route's params in place
+  (keeping the seif between שו״ע and מ״ב) instead of navigating.
   Old tab URLs (`/shulchan-aruch/...`, `/mishna-berura/...`) redirect.
 - **No nested pressables.** RN Web renders `Pressable` as `<button>`;
   `<button>` inside `<button>` is invalid. Make the open-target and any
@@ -98,9 +101,13 @@ same conventions.
   and history all attach to a `SeifLocation`.
 - Home: search-or-go-to field with Saved/Settings; a Continue card (last
   location) beside Today (Hebcal's Aruch HaShulchan, Kitzur and Daf HaYomi
-  B'Halacha, `home/yomi.ts`); chelek tiles (DL icons) and the selected
-  chelek's hilchos (`data/hilchos.json` from `scripts/fetch-hilchos.mjs`,
-  Kitzur links in `data/kitzurLinks.ts`). `halacha/works.ts` maps sefarim to
+  B'Halacha, `home/yomi.ts`); one card with a tab per chelek and the Kitzur
+  (DL icons) over the selected one's hilchos (`data/hilchos.json` from `scripts/fetch-hilchos.mjs`,
+  Kitzur links in `data/kitzurLinks.ts`). The Kitzur has no sections of its
+  own; `data/kitzurSections.ts` groups its simanim by area of halacha by hand,
+  and `hilchosOf('kitzur')` returns them, so it browses like a chelek (home
+  tab, `/kitzur`, siman picker). A sefer's page lists its simanim under those
+  headings. `halacha/works.ts` maps sefarim to
   chelakim and works (sa/mb/ahs); a siman opens in the work last read in its
   chelek where that work has it.
 - Reader (`halacha/screens/ReaderScreen.tsx`, `halacha/reader/`): work switch,
@@ -146,6 +153,9 @@ To reuse: map your units/comments to the Reader* shapes, give each work a
 `WorkStyle` (categorical palette color), render `UnitText`.
 
 ## Design system additions
+
+The app's header face is Frank Ruhl Libre (as Limud); Cardo's bold draws
+only some Hebrew letters bold.
 
 Added to `@beezyworks/design` for this app: a categorical palette (18 hues
 with light/dark values, used for per-work colors), `Text` props `underline`,

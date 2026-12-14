@@ -4,7 +4,6 @@ import {
   EmptyState,
   GlassBackButton,
   GlassIconButton,
-  Icon,
   Screen,
   ScrollStack,
   SemanticColor,
@@ -55,7 +54,12 @@ export function ReaderScreen() {
   const params = useLocalSearchParams<{ sefer: string; siman: string; seif?: string; sk?: string }>()
   const sefer = params.sefer
   const siman = Number(params.siman)
-  const state = useSiman(sefer, siman)
+  const loaded = useSiman(sefer, siman)
+  // While another work's text loads, keep showing the one on screen: switching works swaps the
+  // text in place instead of blanking the page.
+  const shown = useRef(loaded)
+  if (loaded.status !== 'loading') shown.current = loaded
+  const state = loaded.status === 'loading' ? shown.current : loaded
   const router = useRouter()
   const chelek = chelekOf(sefer)
   const work = workOf(sefer)
@@ -82,7 +86,12 @@ export function ReaderScreen() {
               value={work}
               onChange={(w: ChelekWork) => {
                 setWorkFor(chelek, w)
-                router.replace(simanHref(seferFor(chelek, w), siman))
+                // The same page in another work: change the route's params rather than navigate, and
+                // keep the seif where the two works share the Shulchan Aruch's seifim (שו״ע and מ״ב).
+                const last = useHistoryStore.getState().lastLocation
+                const sameSeifim = w !== 'ahs' && work !== 'ahs'
+                const seif = sameSeifim && last?.sefer === sefer && last.siman === siman ? last.seif : undefined
+                router.setParams({ sefer: seferFor(chelek, w), seif: seif ? String(seif) : undefined, sk: undefined })
               }}
             />
           ) : (
@@ -100,7 +109,7 @@ export function ReaderScreen() {
       </Stack>
       {state.status === 'ready' ? (
         <SimanBody
-          key={`${sefer}/${siman}`}
+          key={`${state.bundle.sefer}/${state.bundle.siman}`}
           bundle={state.bundle}
           initialSeif={Number(params.seif) || undefined}
           initialSk={Number(params.sk) || undefined}
@@ -293,12 +302,9 @@ function SimanBody({
         ) : null}
         <Touchable accessibilityRole="button" accessibilityLabel="Choose a siman" onPress={pickSiman}>
           <Stack gap="xs">
-            <Stack direction="row" align="center" gap="xs" justify="end">
-              <Icon name="chevron-down" size={16} color={SemanticColor.TextSecondary} />
-              <Text variant="titleLarge" bold>
-                {`סימן ${formatGematriya(siman)}`}
-              </Text>
-            </Stack>
+            <Text variant="titleLarge" bold>
+              {`סימן ${formatGematriya(siman)}`}
+            </Text>
             {bundle.title ? (
               <Text content secondary color={SemanticColor.TextSecondary}>
                 {bundle.title}

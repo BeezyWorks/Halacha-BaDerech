@@ -1,4 +1,4 @@
-import { Grid, Icon, ListRow, RtlScope, SemanticColor, Stack, Text, Touchable } from '@beezyworks/design'
+import { Icon, RtlScope, SemanticColor, Stack, Text, Touchable } from '@beezyworks/design'
 import { useRouter } from 'expo-router'
 import React from 'react'
 
@@ -9,7 +9,10 @@ import { hilchosHref, seferHref } from '@/lib/navigation/hrefs'
 
 const range = (from: number, to: number) => (from === to ? gematria(from) : `${gematria(from)}–${gematria(to)}`)
 
-/** A tile per chelek and the Kitzur; under it, the selected chelek's hilchos with their simanim. */
+/**
+ * One card, as in the mockup: a strip of tabs across its top (each chelek and
+ * the Kitzur), and under it the selected one's hilchos with their simanim.
+ */
 export function Shelf() {
   const router = useRouter()
   const selected = usePreferencesStore((s) => s.homeShelf)
@@ -19,61 +22,78 @@ export function Shelf() {
 
   return (
     <RtlScope>
-      <Stack gap="md">
-        <Grid columns={5} gap="sm" rtl>
+      <Stack background={SemanticColor.SurfaceCard} radius="lg" overflow="hidden" shadow="card">
+        {/* Right to left: אורח חיים first. */}
+        <Stack direction="rowReverse" background={SemanticColor.SurfaceHighlight} accessibilityRole="tablist">
           {SHELVES.map((s) => {
             const on = s.id === shelf.id
             return (
-              <Touchable
-                key={s.id}
-                accessibilityRole="button"
-                accessibilityLabel={s.name}
-                accessibilityState={{ selected: on }}
-                // The Kitzur has no hilchos sections: its tile opens its simanim.
-                onPress={() => (s.id === 'kitzur' ? router.push(seferHref('kitzur')) : select(s.id))}
-              >
-                <Stack
-                  align="center"
-                  gap="xs"
-                  paddingVertical="sm"
-                  radius="md"
-                  background={on ? SemanticColor.AccentPrimary : SemanticColor.SurfaceCard}
-                  borderWidth={1}
-                  borderColor={on ? SemanticColor.AccentPrimary : SemanticColor.BorderDefault}
+              <Stack key={s.id} grow width={0}>
+                <Touchable
+                  accessibilityRole="tab"
+                  accessibilityLabel={s.name}
+                  accessibilityState={{ selected: on }}
+                  onPress={() => select(s.id)}
                 >
-                  <Icon name={s.icon} size={22} color={on ? SemanticColor.TextOnAccent : SemanticColor.TextAccent} />
-                  <Text variant="label" bold color={on ? SemanticColor.TextOnAccent : SemanticColor.TextPrimary}>
-                    {s.short}
-                  </Text>
-                </Stack>
-              </Touchable>
+                  <Stack
+                    align="center"
+                    gap="xs"
+                    paddingVertical="sm"
+                    background={on ? SemanticColor.SurfaceSelected : undefined}
+                  >
+                    <Icon name={s.icon} size={22} color={on ? SemanticColor.TextPrimary : SemanticColor.TextSecondary} />
+                    <Text
+                      variant="caption"
+                      bold={on}
+                      color={on ? SemanticColor.TextPrimary : SemanticColor.TextSecondary}
+                      numberOfLines={1}
+                    >
+                      {s.name}
+                    </Text>
+                  </Stack>
+                </Touchable>
+              </Stack>
             )
           })}
-        </Grid>
-        <Stack background={SemanticColor.SurfaceCard} radius="lg" overflow="hidden" shadow="card">
-          <Stack direction="row" align="center" justify="spaceBetween" paddingHorizontal="md" paddingVertical="sm">
-            <Text variant="headline">{shelf.name}</Text>
-            <Touchable accessibilityRole="link" onPress={() => router.push(seferHref(shelf.id))}>
-              <Stack direction="row" align="center" gap="xs">
-                <Text variant="label" color={SemanticColor.TextAccent}>
-                  All simanim
+        </Stack>
+        <Stack paddingHorizontal="md" paddingVertical="xs">
+          {hilchos.map((h, i) => (
+            <Touchable key={`${h.title}/${h.from}`} accessibilityRole="link" onPress={() => router.push(hilchosHref(shelf.id, i))}>
+              <Stack
+                direction="rowReverse"
+                align="center"
+                justify="spaceBetween"
+                gap="sm"
+                minHeight={48}
+                paddingVertical="sm"
+                borderBottomWidth={i === hilchos.length - 1 ? undefined : 'hairline'}
+                borderColor={SemanticColor.BorderDefault}
+              >
+                <Stack grow width={0}>
+                  <Text variant="itemHeader">{shortHilchos(h.title)}</Text>
+                </Stack>
+                <Text variant="caption" color={SemanticColor.TextSecondary}>
+                  {range(h.from, h.to)}
                 </Text>
-                <Icon name="chevron-left" size={14} color={SemanticColor.TextAccent} />
               </Stack>
             </Touchable>
-          </Stack>
-          {hilchos.map((h, i) => (
-            <ListRow
-              key={`${h.title}/${h.from}`}
-              rtl
-              title={shortHilchos(h.title)}
-              value={range(h.from, h.to)}
-              showChevron
-              isLast={i === hilchos.length - 1}
-              onPress={() => router.push(hilchosHref(shelf.id, i))}
-            />
           ))}
         </Stack>
+        <Touchable accessibilityRole="link" onPress={() => router.push(seferHref(shelf.id))}>
+          <Stack
+            direction="row"
+            align="center"
+            justify="center"
+            gap="xs"
+            paddingVertical="sm"
+            borderTopWidth="hairline"
+            borderColor={SemanticColor.BorderDefault}
+          >
+            <Text variant="label" color={SemanticColor.TextAccent}>
+              {`All simanim of ${shelf.name}`}
+            </Text>
+          </Stack>
+        </Touchable>
       </Stack>
     </RtlScope>
   )

@@ -4,6 +4,7 @@ import type { ChelekWork } from '../settings/store/preferencesStore'
 import { isCovered } from './coverage'
 import hilchosData from './data/hilchos.json'
 import { KITZUR_LINKS } from './data/kitzurLinks'
+import { KITZUR_SECTIONS } from './data/kitzurSections'
 
 /** A shelf on Home: a Shulchan Aruch chelek, or the Kitzur. */
 export interface Shelf {
@@ -28,7 +29,7 @@ export interface Hilchos {
   to: number
 }
 
-const HILCHOS = hilchosData as Record<string, Hilchos[]>
+const HILCHOS: Record<string, Hilchos[]> = { ...(hilchosData as Record<string, Hilchos[]>), kitzur: KITZUR_SECTIONS }
 
 /** The chelek a sefer belongs to: the Mishna Berura and the Aruch HaShulchan follow the Shulchan Aruch's simanim. */
 export function chelekOf(sefer: string): string {
@@ -72,7 +73,7 @@ export function openSefer(chelek: string, preferred: ChelekWork | undefined, sim
   return seferFor(chelek, work)
 }
 
-/** A chelek's hilchos (none for the Kitzur). */
+/** A chelek's hilchos; the Kitzur's are its areas of halacha (`kitzurSections`). */
 export const hilchosOf = (chelek: string): Hilchos[] => HILCHOS[chelek] ?? []
 
 /** The hilchos a siman of a chelek falls in (the first, where two share a siman). */

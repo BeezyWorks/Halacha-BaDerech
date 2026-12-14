@@ -31,9 +31,11 @@ function RootNavigator() {
       <StatusBar style={dark ? 'light' : 'dark'} />
       <SheetRoot>
         <Stack screenOptions={{ headerShown: false }}>
-          {/* Appearance and search take the whole screen and close back to where they were opened. */}
-          <Stack.Screen name="appearance" options={{ presentation: 'fullScreenModal' }} />
-          <Stack.Screen name="search" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
+          {/* Plain screens rather than full-screen modals: a native modal gives the safe area no top
+              inset, which put their close buttons under the status bar. Search fades in over Home with
+              its field where Home's was, so the field seems to stay put while the results arrive. */}
+          <Stack.Screen name="appearance" options={{ animation: 'slide_from_bottom', gestureDirection: 'vertical' }} />
+          <Stack.Screen name="search" options={{ animation: 'fade', animationDuration: 220 }} />
         </Stack>
       </SheetRoot>
     </ThemeProvider>

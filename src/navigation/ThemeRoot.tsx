@@ -6,7 +6,8 @@ import { resolveTheme, usePreferencesStore } from '@/features/settings/store/pre
 import { brand } from '@/lib/brand'
 
 /** Resolves the theme preference against the device's appearance and hands it, with the
- * reading-text choice and the app's header face (Cardo), to the DL. */
+ * reading-text choice and the app's header face, to the DL. The header face is Frank Ruhl
+ * Libre, as in Limud: Cardo's bold draws only some Hebrew letters bold (a heavy ב). */
 export function ThemeRoot({ children }: { children: React.ReactNode }) {
   const theme = usePreferencesStore((s) => s.theme)
   const content = usePreferencesStore((s) => s.content)
@@ -16,7 +17,7 @@ export function ThemeRoot({ children }: { children: React.ReactNode }) {
       mode={resolveTheme(theme, device === 'dark' ? 'dark' : 'light')}
       brand={brand}
       content={content}
-      headerTypeface={HeaderTypeface.Cardo}
+      headerTypeface={HeaderTypeface.FrankRuhlLibre}
     >
       {children}
     </DesignSystemProvider>

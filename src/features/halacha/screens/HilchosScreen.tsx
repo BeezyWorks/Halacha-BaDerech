@@ -1,4 +1,4 @@
-import { Icon, SemanticColor, Stack, Text, Touchable } from '@beezyworks/design'
+import { Icon, RtlScope, SemanticColor, Stack, Text, Touchable } from '@beezyworks/design'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import React, { useCallback, useMemo } from 'react'
 
@@ -18,16 +18,19 @@ function KitzurCard({ ranges }: { ranges: [number, number][] }) {
   const router = useRouter()
   return (
     <Touchable accessibilityRole="link" onPress={() => router.push(simanHref('kitzur', ranges[0][0]))}>
-      <Stack direction="row" align="center" gap="sm" padding="md" radius="lg" background={SemanticColor.SurfaceHighlight}>
-        <Icon name="book-text" size={20} color={SemanticColor.TextAccent} />
-        <Stack grow width={0}>
-          <Text variant="label" color={SemanticColor.TextSecondary}>
-            Also in
-          </Text>
-          <Text variant="bodyStrong">{`קיצור שו״ע ${ranges.map(span).join(', ')}`}</Text>
+      {/* Right to left like the siman rows under it: the book on the right, the chevron on the left. */}
+      <RtlScope>
+        <Stack direction="rowReverse" align="center" gap="sm" padding="md" radius="lg" background={SemanticColor.SurfaceHighlight}>
+          <Icon name="book-text" size={20} color={SemanticColor.TextAccent} />
+          <Stack grow width={0}>
+            <Text variant="label" color={SemanticColor.TextSecondary}>
+              Also in
+            </Text>
+            <Text variant="bodyStrong">{`קיצור שו״ע ${ranges.map(span).join(', ')}`}</Text>
+          </Stack>
+          <Icon name="chevron-left" size={16} color={SemanticColor.TextAccent} />
         </Stack>
-        <Icon name="chevron-right" size={16} color={SemanticColor.TextAccent} />
-      </Stack>
+      </RtlScope>
     </Touchable>
   )
 }

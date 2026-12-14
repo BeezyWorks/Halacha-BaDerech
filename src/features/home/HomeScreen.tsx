@@ -46,7 +46,8 @@ export function HomeScreen() {
           />
         </Stack>
         <RtlScope>
-          <Stack direction="row" gap="sm">
+          {/* Right to left: where you left off, then today's learning. */}
+          <Stack direction="rowReverse" gap="sm">
             {last ? (
               <Stack grow width={0}>
                 <ContinueCard location={last} />

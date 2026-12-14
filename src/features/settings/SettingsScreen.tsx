@@ -8,17 +8,18 @@ import { DataSettings } from './components/DataSettings'
 import { NoseiKeilimSettings } from './components/NoseiKeilimSettings'
 import { seferById } from '../halacha/data/catalog'
 
-/** Nosei keilim are chosen per sefer: each chelek of the Shulchan Aruch and the Mishna Berura (Biur Halacha). */
+/** Nosei keilim are chosen per sefer: each chelek of the Shulchan Aruch and the Mishna Berura
+ * (Biur Halacha). Their names stay in Hebrew, as the works' own names do. */
 const NOSEI_KEILIM_SECTIONS = ['oc', 'yd', 'eh', 'cm', 'mb'].map((sefer) => ({
   sefer,
-  title: `${sefer === 'mb' ? 'Biur Halacha' : 'Nosei keilim'} — ${seferById(sefer)?.en ?? sefer}`,
+  title: sefer === 'mb' ? 'משנה ברורה' : `נושאי כלים · ${seferById(sefer)?.he ?? sefer}`,
 }))
 
 export function SettingsScreen() {
   const router = useRouter()
 
   return (
-    <PageLayout title="Settings">
+    <PageLayout title="Settings" compact>
       <SettingsCard>
         <ListRow title="Appearance" showChevron isLast onPress={() => router.push('/appearance')} />
       </SettingsCard>

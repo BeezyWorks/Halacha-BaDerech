@@ -15,7 +15,8 @@ export function NoseiKeilimSettings({ sefer }: { sefer: string }) {
   return (
     <>
       {noseiKeilimOf(sefer).map((w) => (
-        <Stack key={w.id} direction="row" align="center" gap="sm">
+        // The card is right to left: the swatch sits beside the name, on the right.
+        <Stack key={w.id} direction="rowReverse" align="center" gap="sm">
           <Stack
             width={SWATCH_SIZE}
             height={SWATCH_SIZE}
@@ -24,7 +25,7 @@ export function NoseiKeilimSettings({ sefer }: { sefer: string }) {
           />
           <Stack grow width={0}>
             <ToggleSetting
-              title={`${w.he} · ${w.en}`}
+              title={w.he}
               enabled={enabled.includes(w.id)}
               onSwitch={() => toggle(sefer, w.id)}
             />
