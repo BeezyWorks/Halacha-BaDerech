@@ -47,7 +47,10 @@
     },
     "owner": "beezyworkstudios",
     "extra": {
-      "router": {}
+      "router": {},
+      "eas": {
+        "projectId": "577ff5c5-9ec0-4828-ae2c-05e1a1b40153"
+      }
     }
   }
 }
