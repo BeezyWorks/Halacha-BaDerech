@@ -1,3 +1,22 @@
+# [1.2.0](https://github.com/BeezyWorks/Halacha-BaDerech/compare/v1.1.1...v1.2.0) (2026-12-14)
+
+
+### Bug Fixes
+
+* polish home, reader, search and settings ([c8def60](https://github.com/BeezyWorks/Halacha-BaDerech/commit/c8def607ca31ff9e280f5efbbe80066f116b7ec2))
+* tune the reader, appearance and home after review ([fbfa439](https://github.com/BeezyWorks/Halacha-BaDerech/commit/fbfa4393497cfd07809bee0c90a12655083a0323))
+
+
+### Features
+
+* **content:** add english translations and the search index ([82869a6](https://github.com/BeezyWorks/Halacha-BaDerech/commit/82869a63d1caf4783a6017009cc91b0ff6fd912f))
+* **content:** add the Aruch HaShulchan from Sefaria ([862eb36](https://github.com/BeezyWorks/Halacha-BaDerech/commit/862eb365d7979b7ae061b0d24696480efcf40c22))
+* **data:** add hilchos, yomi schedules, english ingest and a text search index ([6965ece](https://github.com/BeezyWorks/Halacha-BaDerech/commit/6965ece80eaafa2cc8c5f19503a83d746abb3b60))
+* **dictionary:** long-press a word for its dictionary entry ([64cf4ff](https://github.com/BeezyWorks/Halacha-BaDerech/commit/64cf4ff51a44609e1e32592f877a0a5776f9c098))
+* **icon:** use the open-book-and-road app icon on ios, android, web and splash ([b4fed2e](https://github.com/BeezyWorks/Halacha-BaDerech/commit/b4fed2e87964700c639c366f8eb9d74d5e785cac))
+* **native:** bundle all content for offline use ([b9d3b0d](https://github.com/BeezyWorks/Halacha-BaDerech/commit/b9d3b0dbed3823a5ff83cfecd0cd628fb16e01de))
+* redesign navigation and the reader ([aea89f4](https://github.com/BeezyWorks/Halacha-BaDerech/commit/aea89f4e09d578db573ffb07da633c23d43c8a44))
+
 ## [1.1.1](https://github.com/BeezyWorks/Halacha-BaDerech/compare/v1.1.0...v1.1.1) (2026-11-22)
 
 
