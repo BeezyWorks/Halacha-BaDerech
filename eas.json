@@ -18,7 +18,20 @@
     },
     "production": {
       "extends": "base",
-      "autoIncrement": true
+      "autoIncrement": true,
+      "android": {
+        "buildType": "app-bundle"
+      }
+    }
+  },
+  "submit": {
+    "production": {
+      "ios": {
+        "ascAppId": "6847313210"
+      },
+      "android": {
+        "track": "internal"
+      }
     }
   }
 }
