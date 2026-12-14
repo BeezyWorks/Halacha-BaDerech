@@ -31,8 +31,8 @@ export function TodayCard({ date, readings }: { date: Date; readings: YomiReadin
               direction="rowReverse"
               align="center"
               gap="xs"
-              minHeight={44}
-              background={SemanticColor.SurfaceHighlight}
+              minHeight={52}
+              background={SemanticColor.EventMinorTint}
               radius="md"
               paddingHorizontal="sm"
               paddingVertical="xs"
@@ -45,7 +45,7 @@ export function TodayCard({ date, readings }: { date: Date; readings: YomiReadin
                   {r.range}
                 </Text>
               </Stack>
-              <Icon name="chevron-left" size={16} color={SemanticColor.TextAccent} />
+              <Icon name="chevron-left" size={16} color={SemanticColor.EventMinor} />
             </Stack>
           </Touchable>
         </Stack>

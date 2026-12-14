@@ -13,7 +13,7 @@ export function ContinueCard({ location }: { location: SeifLocation }) {
   const hilchos = hilchosAt(chelekOf(location.sefer), location.siman)
   return (
     <Touchable accessibilityRole="button" onPress={() => router.push(hrefFor(location))}>
-      <Stack background={SemanticColor.AccentPrimary} radius="lg" padding="md" gap="xs" minHeight={176}>
+      <Stack background={SemanticColor.AccentPrimary} radius="lg" padding="md" gap="xs" minHeight={200}>
         <Text variant="caption" color={SemanticColor.TextOnAccent}>
           Continue
         </Text>

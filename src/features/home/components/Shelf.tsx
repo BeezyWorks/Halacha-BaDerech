@@ -24,7 +24,8 @@ export function Shelf() {
     <RtlScope>
       <Stack background={SemanticColor.SurfaceCard} radius="lg" overflow="hidden" shadow="card">
         {/* Right to left: אורח חיים first. */}
-        <Stack direction="rowReverse" background={SemanticColor.SurfaceHighlight} accessibilityRole="tablist">
+        {/* Gold, as the mockup and the Today rows: the DL's ochre wash, a deeper step for the selected tab. */}
+        <Stack direction="rowReverse" background={SemanticColor.EventMinorTint} accessibilityRole="tablist">
           {SHELVES.map((s) => {
             const on = s.id === shelf.id
             return (
@@ -39,7 +40,7 @@ export function Shelf() {
                     align="center"
                     gap="xs"
                     paddingVertical="sm"
-                    background={on ? SemanticColor.SurfaceSelected : undefined}
+                    background={on ? SemanticColor.EventMinorBorder : undefined}
                   >
                     <Icon name={s.icon} size={22} color={on ? SemanticColor.TextPrimary : SemanticColor.TextSecondary} />
                     <Text

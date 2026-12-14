@@ -47,7 +47,8 @@ export const Marginalia = React.memo(function Marginalia({ groups, open, onToggl
         accessibilityLabel={open ? 'Hide the nosei keilim' : 'Show the nosei keilim'}
         onPress={onToggle}
       >
-        <Stack direction="row" align="center" gap="xs" paddingVertical="xs">
+        {/* Right-aligned under the Hebrew text, the chevron on its left. */}
+        <Stack direction="rowReverse" align="center" gap="xs" paddingVertical="xs">
           <Summary groups={groups} colored={typography.colorLetters} />
           <Icon name={open ? 'chevron-up' : 'chevron-down'} size={14} color={SemanticColor.TextSecondary} />
         </Stack>
@@ -55,9 +56,11 @@ export const Marginalia = React.memo(function Marginalia({ groups, open, onToggl
       {open
         ? groups.map((g) => (
             <Stack key={g.work} gap="xs" paddingStart="sm">
-              <Text variant="caption" bold color={typography.colorLetters ? g.color.text : SemanticColor.TextAccent}>
-                {name(g.work)}
-              </Text>
+              <Stack direction="row" justify="end">
+                <Text variant="caption" bold color={typography.colorLetters ? g.color.text : SemanticColor.TextAccent}>
+                  {name(g.work)}
+                </Text>
+              </Stack>
               {g.comments.map((c) => (
                 <Text
                   key={c.sk}

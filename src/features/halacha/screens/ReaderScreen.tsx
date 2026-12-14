@@ -1,5 +1,4 @@
 import {
-  Chip,
   ChipScroller,
   EmptyState,
   GlassBackButton,
@@ -32,6 +31,7 @@ import { useMarkedSeifim } from '../hooks/useSeifReaderEffects'
 import { useSeifSelection } from '../hooks/useSeifSelection'
 import { useSiman } from '../hooks/useSiman'
 import { useWorkSettings } from '../hooks/useWorkSettings'
+import { LayerChip } from '../reader/LayerChip'
 import { MbSeifBlock, SeifBlock } from '../reader/SeifBlocks'
 import { SimanPicker } from '../reader/SimanPicker'
 import { SimanPill } from '../reader/SimanPill'
@@ -288,12 +288,13 @@ function SimanBody({
         {hasEnglish || layerWorks.length ? (
           <ChipScroller rtl gap="xs">
             {hasEnglish ? (
-              <Chip label="English" selected={english} onPress={() => toggleWork(sefer, ENGLISH)} />
+              <LayerChip label="English" selected={english} onPress={() => toggleWork(sefer, ENGLISH)} />
             ) : null}
             {layerWorks.map((w) => (
-              <Chip
+              <LayerChip
                 key={w}
                 label={worksById[w]?.abbr ?? w}
+                color={typography.neutral ?? workColor(w)}
                 selected={enabled.has(w)}
                 onPress={() => toggleWork(sefer, w)}
               />
@@ -302,9 +303,11 @@ function SimanBody({
         ) : null}
         <Touchable accessibilityRole="button" accessibilityLabel="Choose a siman" onPress={pickSiman}>
           <Stack gap="xs">
-            <Text variant="titleLarge" bold>
-              {`סימן ${formatGematriya(siman)}`}
-            </Text>
+            <Stack direction="row" justify="end">
+              <Text variant="titleLarge" bold>
+                {`סימן ${formatGematriya(siman)}`}
+              </Text>
+            </Stack>
             {bundle.title ? (
               <Text content secondary color={SemanticColor.TextSecondary}>
                 {bundle.title}

@@ -87,7 +87,8 @@ export function SimanPill({
   onNext,
 }: SimanPillProps) {
   return (
-    <Stack align="center" gap="sm" paddingHorizontal="md">
+    // Stretch across the screen so the grid's card can take the full width; the pill stays centered.
+    <Stack align="center" alignSelf="stretch" gap="sm" paddingHorizontal="md">
       {gridOpen ? (
         <Stack
           background={SemanticColor.SurfaceCard}
@@ -98,7 +99,7 @@ export function SimanPill({
           width="100%"
           maxWidth={420}
         >
-          {/* As in the mockup: which siman and how many seifim, the notes legend, the grid, and a way to other simanim. */}
+          {/* Which siman and how many seifim, the notes legend, then the grid. Other simanim: the pill's סימן half. */}
           <Stack direction="row" align="center" justify="spaceBetween">
             {marked.size ? (
               <Stack direction="row" align="center" gap="xs">
@@ -139,16 +140,6 @@ export function SimanPill({
               })}
             </Grid>
           </RtlScope>
-          <Stack borderTopWidth="hairline" borderColor={SemanticColor.BorderDefault} paddingTop="sm">
-            <Touchable accessibilityRole="button" onPress={onPickSiman}>
-              <Stack direction="row" align="center" gap="xs" paddingVertical="xs">
-                <Text variant="label" bold color={SemanticColor.TextAccent}>
-                  Other simanim
-                </Text>
-                <Icon name="chevron-right" size={14} color={SemanticColor.TextAccent} />
-              </Stack>
-            </Touchable>
-          </Stack>
         </Stack>
       ) : null}
       <Stack
