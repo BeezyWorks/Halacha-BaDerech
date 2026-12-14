@@ -48,3 +48,4 @@ scripts/.stats
 
 # raw Wikisource wikitext cache (scripts/lib/wikisource.mjs)
 scripts/.cache
+.submit.env

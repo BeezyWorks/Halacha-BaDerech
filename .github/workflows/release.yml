@@ -16,6 +16,9 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
+    outputs:
+      published: ${{ steps.release.outputs.new_release_published }}
+      version: ${{ steps.release.outputs.new_release_version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,6 +29,7 @@ jobs:
           node-version: 22
 
       - name: Release
+        id: release
         uses: cycjimmy/semantic-release-action@v4
         with:
           extra_plugins: |
@@ -34,3 +38,87 @@ jobs:
             @semantic-release/git
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # The ship pipeline (scripts/build-local.sh) runs on the maintainer's Mac, so
+  # EAS cloud build credits aren't spent. The runner joins the tailnet as an
+  # ephemeral tag:ci node and drives the Mac over SSH. If the Mac is offline
+  # this job fails; re-run it (or `pnpm ship` by hand) once it's back.
+  ship-mobile:
+    needs: release
+    if: needs.release.outputs.published == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    # id-token lets the job prove its identity to Tailscale (OIDC), so there is
+    # no stored Tailscale secret.
+    permissions:
+      id-token: write
+    concurrency:
+      group: ship-mobile
+      cancel-in-progress: false
+    steps:
+      - name: Join the tailnet
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ vars.TS_CLIENT_ID }}
+          audience: ${{ vars.TS_AUDIENCE }}
+          tags: tag:ci
+
+      - name: Trust the Mac's SSH key
+        env:
+          SHIP_SSH_KEY: ${{ secrets.SHIP_SSH_KEY }}
+          SHIP_HOST: ${{ vars.SHIP_HOST }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$SHIP_SSH_KEY" > ~/.ssh/ship
+          chmod 600 ~/.ssh/ship
+          # The tailnet is already authenticated and encrypted end to end.
+          ssh-keyscan -T 20 "$SHIP_HOST" >> ~/.ssh/known_hosts
+
+      # The build runs as a launchd job in the Mac's GUI session (an SSH session
+      # can't reach the keychain, so watchOS codesign fails with
+      # errSecInternalComponent) and logs to ~/Library/Logs. It is started
+      # detached and then polled with short SSH calls: one SSH session held open
+      # for an hour-long build over the tailnet gets dropped (the runner then
+      # reports "lost communication" although the Mac finished fine). The script
+      # goes over stdin so the Expo token never lands in a process list.
+      - name: Start the build on the Mac
+        env:
+          SHIP_HOST: ${{ vars.SHIP_HOST }}
+          SHIP_USER: ${{ vars.SHIP_USER }}
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          ssh -i ~/.ssh/ship -o IdentitiesOnly=yes -o ServerAliveInterval=30 \
+            "$SHIP_USER@$SHIP_HOST" 'zsh -l -s' <<REMOTE
+          export EXPO_TOKEN='$EXPO_TOKEN'
+          cd ~/Projects/halacha-baderech
+          exec scripts/ship-gui.sh --start v$VERSION
+          REMOTE
+
+      - name: Follow the build
+        env:
+          SHIP_HOST: ${{ vars.SHIP_HOST }}
+          SHIP_USER: ${{ vars.SHIP_USER }}
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          offset=0; misses=0
+          while true; do
+            if out=$(ssh -i ~/.ssh/ship -o IdentitiesOnly=yes -o ConnectTimeout=20 \
+                "$SHIP_USER@$SHIP_HOST" \
+                "cd ~/Projects/halacha-baderech && scripts/ship-gui.sh --poll v$VERSION $offset" 2>&1); then
+              misses=0
+              printf '%s\n' "$out" | grep -v '^@@ship-'
+              offset=$(printf '%s\n' "$out" | sed -n 's/^@@ship-offset=//p' | tail -1)
+              status=$(printf '%s\n' "$out" | sed -n 's/^@@ship-status=//p' | tail -1)
+              case "$status" in
+                done:0) echo "Build finished."; exit 0 ;;
+                done:*) echo "Build failed with exit ${status#done:}."; exit "${status#done:}" ;;
+              esac
+            else
+              misses=$((misses + 1))
+              echo "poll failed ($misses/40): $out"
+              # A dropped connection is not a failed build; keep trying for ~13 min.
+              [ "$misses" -ge 40 ] && { echo "Mac unreachable"; exit 1; }
+            fi
+            sleep 20
+          done

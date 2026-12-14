@@ -10,6 +10,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.beezyworks.halachabaderech",
+      "appleTeamId": "AB366ZP245",
       "config": {
         "usesNonExemptEncryption": false
       }

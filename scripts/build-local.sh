@@ -1,18 +1,20 @@
 #!/usr/bin/env bash
-# Local counterpart of .github/workflows/mobile-build.yml: builds on this
-# machine with `eas build --local` (no EAS build credits) and submits the
-# artifacts to TestFlight / Google Play.
+# Builds on this machine with `eas build --local` (no EAS build credits) and
+# submits the artifacts to TestFlight / Google Play. iOS and Android build and
+# submit in parallel (serial with --interactive). Run it as `pnpm ship`.
 #
 # EAS is still the source of truth for signing credentials and build numbers
-# (appVersionSource: remote + autoIncrement), so this stays interchangeable
-# with the cloud workflow -- the counters never diverge.
+# (appVersionSource: remote + autoIncrement), so the counters never diverge.
 #
-# Like CI, it only builds semver release tags (vX.Y.Z), from a throwaway git
+# It only builds semver release tags (vX.Y.Z), from a throwaway git
 # worktree, so your working tree (dirty or not) is never touched.
 #
 # Usage: scripts/build-local.sh [ios|android|all] [options]
 #   --profile <name>   EAS build profile (default: production)
 #   --ref <vX.Y.Z>    semver release tag to build (default: latest)
+#   --android-track <profile>
+#                      EAS submit profile for Android (default: production,
+#                      i.e. the Play internal track; iOS uses --profile)
 #   --no-submit        build only; leave artifacts in .build-local/
 #   --keep             keep the worktree afterwards (for debugging)
 #   --interactive      let EAS prompt (Apple login, capability sync); needed
@@ -21,6 +23,7 @@ set -euo pipefail
 
 PLATFORM="all"
 PROFILE="production"
+ANDROID_SUBMIT_PROFILE="production"
 REF=""
 SUBMIT=1
 KEEP=0
@@ -30,11 +33,12 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     ios|android|all) PLATFORM="$1" ;;
     --profile) PROFILE="$2"; shift ;;
+    --android-track) ANDROID_SUBMIT_PROFILE="$2"; shift ;;
     --ref) REF="$2"; shift ;;
     --no-submit) SUBMIT=0 ;;
     --keep) KEEP=1 ;;
     --interactive) INTERACTIVE=1 ;;
-    -h|--help) sed -n '2,22p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,21p' "$0"; exit 0 ;;
     *) echo "Unknown argument: $1" >&2; exit 1 ;;
   esac
   shift
@@ -48,8 +52,27 @@ mkdir -p "$OUT"
 # Only production builds are store-bound; internal profiles have no submit profile.
 [[ "$PROFILE" != "production" ]] && SUBMIT=0
 
+# App Store Connect API key (shared with EAS) for direct TestFlight uploads.
+if [[ -z "${EXPO_ASC_KEY_ID:-}" && -f "$HOME/.appstoreconnect/eas.env" ]]; then
+  set -a; . "$HOME/.appstoreconnect/eas.env"; set +a
+fi
+ASC_KEY_ID="${ASC_KEY_ID:-${EXPO_ASC_KEY_ID:-}}"
+ASC_ISSUER_ID="${ASC_ISSUER_ID:-${EXPO_ASC_ISSUER_ID:-}}"
+ASC_KEY_PATH="${ASC_KEY_PATH:-${EXPO_ASC_API_KEY_PATH:-}}"
+ANDROID_PACKAGE="$(node -p "require('$REPO/app.json').expo.android?.package || ''" 2>/dev/null || true)"
+# Optional Play service-account key for direct Android uploads (gitignored).
+[[ -f "$REPO/.submit.env" ]] && { set -a; . "$REPO/.submit.env"; set +a; }
+
+
 want() { [[ "$PLATFORM" == "all" || "$PLATFORM" == "$1" ]]; }
 die() { echo "error: $*" >&2; exit 1; }
+
+# EAS asks for the Apple Team ID on every iOS build even with an API key stored;
+# answer it from app.json so builds run unattended.
+if [[ -z "${EXPO_APPLE_TEAM_ID:-}" ]]; then
+  EXPO_APPLE_TEAM_ID="$(node -p "require('$REPO/app.json').expo.ios.appleTeamId || ''" 2>/dev/null || true)"
+  [[ -n "$EXPO_APPLE_TEAM_ID" ]] && export EXPO_APPLE_TEAM_ID
+fi
 
 # --- toolchain defaults (Homebrew: openjdk@17 + android-commandlinetools) ---
 if [[ -z "${JAVA_HOME:-}" && -d /opt/homebrew/opt/openjdk@17 ]]; then
@@ -74,9 +97,33 @@ if want android; then
   [[ -n "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}" ]] || die "ANDROID_HOME not set (usually ~/Library/Android/sdk)"
 fi
 
+# --- machine-wide lock -----------------------------------------------------
+# One build at a time on this Mac across every app that uses this script
+# (shared Xcode, CPU, caches). Others wait their turn; a lock left by a dead
+# process is taken over. Released on exit.
+LOCK="${SHIP_LOCK:-$HOME/.ship.lock}"
+HAVE_LOCK=0
+acquire_lock() {
+  local holder waited=0
+  while ! mkdir "$LOCK" 2>/dev/null; do
+    holder="$(cat "$LOCK/pid" 2>/dev/null || true)"
+    if [[ -n "$holder" ]] && ! kill -0 "$holder" 2>/dev/null; then
+      echo "==> clearing stale build lock (pid $holder gone)"; rm -rf "$LOCK"; continue
+    fi
+    if (( waited % 300 == 0 )); then
+      echo "==> waiting for another build: $(cat "$LOCK/owner" 2>/dev/null || echo unknown)"
+    fi
+    sleep 15; waited=$((waited + 15))
+  done
+  HAVE_LOCK=1
+  echo $$ > "$LOCK/pid"
+  echo "$(basename "$REPO") ${REF:-latest}" > "$LOCK/owner"
+}
+
 # --- source tree -----------------------------------------------------------
 WORKTREE=""
 cleanup() {
+  [[ $HAVE_LOCK -eq 1 ]] && rm -rf "$LOCK"
   if [[ -n "$WORKTREE" && $KEEP -eq 0 ]]; then
     git -C "$REPO" worktree remove --force "$WORKTREE" 2>/dev/null || true
   fi
@@ -90,9 +137,11 @@ if [[ -z "$REF" ]]; then
   REF="$(git -C "$REPO" tag --list 'v*' --sort=-v:refname | head -1)"
   [[ -n "$REF" ]] || die "no release tag found"
 fi
-[[ "$REF" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "--ref must be a semver tag like v1.7.0 (got '$REF')"
+[[ "$REF" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "--ref must be a semver tag like v1.5.0 (got '$REF')"
 git -C "$REPO" rev-parse -q --verify "refs/tags/$REF" >/dev/null || die "tag $REF does not exist"
 LABEL="$REF"
+
+acquire_lock
 
 WORKTREE="$(mktemp -d "${TMPDIR:-/tmp}/halacha-build.XXXXXX")"
 echo "==> Building $REF in $WORKTREE"
@@ -102,6 +151,42 @@ VERSION="$(node -p "require('$WORKTREE/package.json').version")"
 git -C "$WORKTREE" submodule update --init --recursive --quiet
 (cd "$WORKTREE" && pnpm install --frozen-lockfile)
 SRC="$WORKTREE"
+
+# --- submit ----------------------------------------------------------------
+# Direct uploads (no EAS submit) when credentials are present, else `eas submit`:
+#   iOS      ASC_KEY_ID / ASC_ISSUER_ID / ASC_KEY_PATH (from ~/.appstoreconnect/eas.env) -> xcrun altool
+#   Android  PLAY_JSON_KEY (service-account json, e.g. in .submit.env)                   -> fastlane supply
+submit_ios_direct() {
+  local ipa="$1" keydir="$HOME/.appstoreconnect/private_keys"
+  mkdir -p "$keydir"
+  [[ -f "$keydir/AuthKey_$ASC_KEY_ID.p8" ]] || cp "$ASC_KEY_PATH" "$keydir/AuthKey_$ASC_KEY_ID.p8"
+  xcrun altool --upload-app --type ios --file "$ipa" \
+    --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+}
+
+submit_android_direct() {
+  local aab="$1" track status
+  track="$(node -p "require('$SRC/eas.json').submit['$ANDROID_SUBMIT_PROFILE'].android.track || 'internal'")"
+  status="$(node -p "require('$SRC/eas.json').submit['$ANDROID_SUBMIT_PROFILE'].android.releaseStatus || 'completed'")"
+  fastlane supply --aab "$aab" --package_name "$ANDROID_PACKAGE" --track "$track" \
+    --release_status "$status" --json_key "$PLAY_JSON_KEY" --skip_upload_metadata \
+    --skip_upload_images --skip_upload_screenshots --skip_upload_changelogs
+}
+
+submit_artifact() {
+  local platform="$1" artifact="$2"
+  if [[ "$platform" == "ios" && -n "${ASC_KEY_ID:-}" && -n "${ASC_ISSUER_ID:-}" && -f "${ASC_KEY_PATH:-}" ]]; then
+    echo "==> [ios] uploading with altool"; submit_ios_direct "$artifact"; return
+  fi
+  if [[ "$platform" == "android" && -n "$ANDROID_PACKAGE" && -f "${PLAY_JSON_KEY:-}" ]]; then
+    echo "==> [android] uploading with fastlane supply"; submit_android_direct "$artifact"; return
+  fi
+  echo "==> [$platform] no direct-upload credentials, using eas submit"
+  local submit_profile="$PROFILE"
+  [[ "$platform" == "android" ]] && submit_profile="${ANDROID_SUBMIT_PROFILE:-$PROFILE}"
+  (cd "$SRC" && "${EAS[@]}" submit --platform "$platform" --profile "$submit_profile" \
+      --path "$artifact" $NI)
+}
 
 # --- build + submit --------------------------------------------------------
 FAILED=()
@@ -121,13 +206,38 @@ build_and_submit() {
 
   if [[ $SUBMIT -eq 1 ]]; then
     echo "==> [$platform] submitting"
-    (cd "$SRC" && "${EAS[@]}" submit --platform "$platform" --profile "$PROFILE" \
-        --path "$artifact" $NI) || FAILED+=("$platform submit")
+    local submit_profile="$PROFILE"
+    [[ "$platform" == "android" ]] && submit_profile="$ANDROID_SUBMIT_PROFILE"
+    submit_artifact "$platform" "$artifact" || FAILED+=("$platform submit")
   fi
 }
 
-want ios && build_and_submit ios ipa
-want android && build_and_submit android aab
+# Platforms run in parallel so a slow iOS submit never holds up the Android
+# build. Each runs in a subshell, so failures are reported via files, and output
+# is prefixed per platform. --interactive needs the terminal, so it stays serial.
+if [[ $INTERACTIVE -eq 1 ]]; then
+  want ios && build_and_submit ios ipa
+  want android && build_and_submit android aab
+else
+  FAILDIR="$(mktemp -d "${TMPDIR:-/tmp}/halacha-fail.XXXXXX")"
+  PIDS=()
+  run_parallel() {
+    local platform="$1" ext="$2"
+    (
+      build_and_submit "$platform" "$ext"
+      [[ ${#FAILED[@]} -gt 0 ]] && printf '%s\n' "${FAILED[@]}" > "$FAILDIR/$platform"
+      exit 0
+    ) 2>&1 | sed -u "s/^/[$platform] /" &
+    PIDS+=($!)
+  }
+  want ios && run_parallel ios ipa
+  want android && run_parallel android aab
+  wait "${PIDS[@]}" || true
+  for f in "$FAILDIR"/*; do
+    [[ -f "$f" ]] && FAILED+=("$(cat "$f")")
+  done
+  rm -rf "$FAILDIR"
+fi
 
 if [[ ${#FAILED[@]} -gt 0 ]]; then
   echo "==> FAILED: ${FAILED[*]}" >&2
