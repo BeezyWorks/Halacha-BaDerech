@@ -23,9 +23,11 @@ same conventions.
   (AsyncStorage → localStorage on web). Never return a freshly computed
   array/object from a store selector — select the stable slice and derive in
   `useMemo` (see `NoteInlineEditor`).
-- **Navigation.** `(tabs)` uses `expo-router/js-tabs` with the DL tab bar,
-  and the DL `SideNavRail` on wide web (ported from SiddurOneRN). Readers are
-  nested stacks *inside* the content tabs so the tab bar/rail stays visible.
+- **Navigation.** One flat root stack, as in Limud (no tabs): `/` Home,
+  `/[sefer]` (a chelek's hilchos, or the Kitzur's simanim),
+  `/[sefer]/hilchos/[index]`, `/[sefer]/[siman]?seif=&sk=` the reader,
+  `/search`, `/appearance` (full-screen modals), `/saved`, `/settings`.
+  Old tab URLs (`/shulchan-aruch/...`, `/mishna-berura/...`) redirect.
 - **No nested pressables.** RN Web renders `Pressable` as `<button>`;
   `<button>` inside `<button>` is invalid. Make the open-target and any
   action buttons siblings (see `bookmarks/components/LocationRow`).
@@ -94,18 +96,26 @@ same conventions.
 - Locations are `{ sefer, siman, seif }` (`features/halacha/types.ts`;
   `sefer` is one of `oc | yd | eh | cm | mb | kitzur`). Bookmarks, notes
   and history all attach to a `SeifLocation`.
-- Tabs: **Home**, **Shulchan Aruch** (`/shulchan-aruch`: four chelek tiles,
-  then `/shulchan-aruch/[sefer]` lists its simanim), **Mishna Berura**
-  (`/mishna-berura`) and **Kitzur** (`/kitzur`) — the last two are the siman
-  list itself. Lists are virtualized (`components/ListPage`, a `FlatList`;
-  OC has 697 simanim), show Hebrew-numeral simanim with their headings, and
-  dim simanim without text. Search (`halacha/search/searchSimanim.ts`) takes a
-  siman number (שכח / 328), a chelek + number (oc 328, או״ח א) or a heading
-  substring. Settings: nosei keilim per chelek and for the Mishna Berura
-  (Biur Halacha), each toggle beside its color swatch.
-- Home is drawn over a synagogue ark photo (DL `PhotoBackground`; the photo
-  is a placeholder), with `GlassTile`s linking to the three works, then
-  glass panels for recents, bookmarks and notes; the side rail frosts over it.
+- Home: search-or-go-to field with Saved/Settings; a Continue card (last
+  location) beside Today (Hebcal's Aruch HaShulchan, Kitzur and Daf HaYomi
+  B'Halacha, `home/yomi.ts`); chelek tiles (DL icons) and the selected
+  chelek's hilchos (`data/hilchos.json` from `scripts/fetch-hilchos.mjs`,
+  Kitzur links in `data/kitzurLinks.ts`). `halacha/works.ts` maps sefarim to
+  chelakim and works (sa/mb/ahs); a siman opens in the work last read in its
+  chelek where that work has it.
+- Reader (`halacha/screens/ReaderScreen.tsx`, `halacha/reader/`): work switch,
+  layer chips (English is stored as the pseudo-work `english` in the
+  commentary store), seifim with hairline dividers and inline nosei keilim,
+  seif letter → the seif sheet, a floating siman/seif pill with a seif grid and
+  siman picker. Appearance settings live in `preferencesStore` (v2: theme as in
+  Siddur, Hebrew/commentary/English type, display toggles).
+- Search (`features/search`): references via `parseRef`, headings, and a
+  sharded word index (`scripts/build-search.mjs` →
+  `public/content/search/<sefer>/<shard>.json`; rebuild after any ingest).
+- English: `scripts/ingest-english.mjs` sets `unit.en` from openly licensed
+  Sefaria translations.
+- Aruch HaShulchan: sefarim `ahs-oc|yd|eh|cm`, plain seifim; copyrighted
+  simanim (YD 123-182, 203-239, 332; EH 66-118) are absent (coverage).
 - No progress tracking (deliberately).
 - The app is free/non-commercial, so CC-BY-NC versions are allowed;
   publisher-copyright versions never are.
@@ -139,11 +149,10 @@ scrolling).
 - Sha'ar HaTziyun is not on Sefaria; Hebrew Wikisource has an index of ~700
   links but only 7 pages (simanim 1-4, 123, 202, 233), mostly source-abbreviation
   lists or short excerpts, so it was not ingested. Yoreh Deah 169 has no text (skipped).
-- Tur and Aruch HaShulchan are planned; super-commentaries were skipped.
+- The Tur is planned; super-commentaries were skipped.
 - Mishna Berura simanim 1-186 and 588 come from Wikisource and so are only as good as it
   is: sk 32 of siman 8 and sk 100 of siman 153 are missing there, and siman 36's
   Mishnat Sofrim appendix is not included.
-- The home photo is a placeholder.
 - No EAS project is linked yet. Native builds read content from the deployed
   site (`EXPO_PUBLIC_CONTENT_BASE_URL=https://halacha.baderech.app` in
   `eas.json`; put the same line in `.env.local` for local runs).
