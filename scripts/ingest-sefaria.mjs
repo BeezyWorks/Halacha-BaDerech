@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Pulls Shulchan Aruch (+ nosei keilim), Mishna Berura (+ Biur Halacha) and
- * Kitzur Shulchan Aruch from Sefaria's public API (v3) and writes one JSON
+ * Pulls Shulchan Aruch (+ nosei keilim), Mishna Berura (+ Biur Halacha),
+ * Kitzur Shulchan Aruch and Aruch HaShulchan from Sefaria's public API (v3) and writes one JSON
  * bundle per siman under public/content/, which the app fetches at runtime
  * (Expo's web export copies public/ as-is).
  *
@@ -57,6 +57,7 @@ import { fileURLToPath } from 'node:url'
 import {
   buildKitzurBundle,
   buildMbBundle,
+  buildPlainBundle,
   buildSaBundle,
 } from '../src/features/halacha/content/bundle.ts'
 import { flattenSegments } from '../src/features/halacha/content/parse.ts'
@@ -375,7 +376,16 @@ async function ingestSiman(sefer, siman) {
   if (!force && existsSync(path)) return 'skipped'
   let bundle
   let stats
-  if (sefer.group === 'kitzur') {
+  if (sefer.group === 'aruchHaShulchan') {
+    // Parts of the Aruch HaShulchan are still under copyright: those simanim have
+    // no openly licensed version on Sefaria and are simply missing.
+    if (!(await hasContent(sefer.sefaria, siman))) return 'missing'
+    const html = await fetchText(sefer.sefaria, siman, versionsForSiman(sefer, siman), {
+      lenient: true,
+    })
+    if (!html) return 'missing'
+    bundle = buildPlainBundle(sefer.id, siman, html)
+  } else if (sefer.group === 'kitzur') {
     const html = await fetchText(sefer.sefaria, siman, versionsForSiman(sefer, siman))
     if (!html) throw new Error('no text')
     bundle = buildKitzurBundle(siman, html, await kitzurTitle(sefer, siman))

@@ -123,6 +123,64 @@
       "baseVersion": "Torat Emet 357",
       "simanim": 221,
       "noseiKeilim": []
+    },
+    {
+      "id": "ahs-oc",
+      "he": "ערוך השולחן אורח חיים",
+      "en": "Aruch HaShulchan, Orach Chaim",
+      "group": "aruchHaShulchan",
+      "sefaria": "Arukh HaShulchan, Orach Chaim",
+      "baseVersion": "Arukh HaShulchan, Orach Chayim -- Wikisource",
+      "simanim": 697,
+      "noseiKeilim": []
+    },
+    {
+      "id": "ahs-yd",
+      "he": "ערוך השולחן יורה דעה",
+      "en": "Aruch HaShulchan, Yoreh De'ah",
+      "group": "aruchHaShulchan",
+      "sefaria": "Arukh HaShulchan, Yoreh De'ah",
+      "baseVersion": "Aruch HaShulchan, Vilna 1923-29",
+      "versions": [
+        {
+          "version": "Aruch HaShulchan, Vilna 1923-29"
+        },
+        {
+          "version": "Arukh HaShulchan, Yoreh De'ah -- Wikisource"
+        }
+      ],
+      "simanim": 403,
+      "noseiKeilim": [],
+      "coverage": [
+        [1, 122],
+        [183, 202],
+        [240, 331],
+        [333, 403]
+      ]
+    },
+    {
+      "id": "ahs-eh",
+      "he": "ערוך השולחן אבן העזר",
+      "en": "Aruch HaShulchan, Even HaEzer",
+      "group": "aruchHaShulchan",
+      "sefaria": "Arukh HaShulchan, Even HaEzer",
+      "baseVersion": "Aruch HaShulchan, Vilna 1923-29",
+      "simanim": 178,
+      "noseiKeilim": [],
+      "coverage": [
+        [1, 65],
+        [119, 178]
+      ]
+    },
+    {
+      "id": "ahs-cm",
+      "he": "ערוך השולחן חושן משפט",
+      "en": "Aruch HaShulchan, Choshen Mishpat",
+      "group": "aruchHaShulchan",
+      "sefaria": "Arukh HaShulchan, Choshen Mishpat",
+      "baseVersion": "Aruch HaShulchan, Choshen Mishpat. Vilna 1923-29",
+      "simanim": 427,
+      "noseiKeilim": []
     }
   ],
   "works": [

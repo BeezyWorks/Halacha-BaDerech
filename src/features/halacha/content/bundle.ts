@@ -530,3 +530,35 @@ export function buildKitzurBundle(siman: number, html: string[], title?: string)
   })
   return { sefer: 'kitzur', siman, ...(title ? { title } : {}), seifim, commentary: {} }
 }
+
+/** A leading `<b>[heading]</b><br>` (the Aruch HaShulchan opens each siman with one). */
+const LEADING_HEADING = /^\s*<b>\s*\[([^\]]+)\][.:\s]*<\/b>\s*(?:<br\s*\/?>)?/
+
+/**
+ * A siman of a work with plain seifim and no nosei keilim (the Aruch
+ * HaShulchan): one unit per seif. A bracketed bold heading at the start of
+ * the first seif becomes the siman's title instead of text.
+ */
+export function buildPlainBundle(
+  sefer: string,
+  siman: number,
+  html: string[],
+  title?: string,
+): SimanBundle {
+  let heading: string | undefined
+  const seifim: Unit[] = []
+  html.forEach((h, i) => {
+    let source = typeof h === 'string' ? h : ''
+    if (i === 0) {
+      const m = LEADING_HEADING.exec(source)
+      if (m) {
+        heading = plainText(m[1]).trim()
+        source = source.slice(m[0].length)
+      }
+    }
+    const text = plainText(source)
+    if (text) seifim.push({ n: i + 1, text })
+  })
+  const t = title ?? heading
+  return { sefer, siman, ...(t ? { title: t } : {}), seifim, commentary: {} }
+}

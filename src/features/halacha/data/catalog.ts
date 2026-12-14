@@ -50,7 +50,7 @@ export interface CatalogSefer {
   id: string
   he: string
   en: string
-  group: 'shulchanAruch' | 'mishnaBerura' | 'kitzur'
+  group: 'shulchanAruch' | 'mishnaBerura' | 'kitzur' | 'aruchHaShulchan'
   sefaria: string
   /** The primary version. */
   baseVersion: string
