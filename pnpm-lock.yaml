@@ -29,6 +29,9 @@ importers:
       '@hebcal/core':
         specifier: ^6.9.2
         version: 6.14.3
+      '@hebcal/learning':
+        specifier: ^6.13.2
+        version: 6.13.2
       '@react-native-async-storage/async-storage':
         specifier: 2.2.0
         version: 2.2.0(react-native@0.86.3(@babel/core@7.29.7(supports-color@10.2.2))(@react-native/jest-preset@0.86.3(@babel/core@7.29.7(supports-color@10.2.2))(react@19.2.3)(supports-color@10.2.2))(@react-native/metro-config@0.87.1(@babel/core@7.29.7(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.2.18)(react@19.2.3)(supports-color@10.2.2))
@@ -1347,8 +1350,16 @@ packages:
     resolution: {integrity: sha512-b4Dg6CxQuoILLTHP9jEjBeB0R5I1+FOIw88KV0lutO5iBQxQj4ph6LDKkrnM/dItRvFNM58ybsoW1b7yksh8Ew==}
     engines: {node: '>= 18'}
 
+  '@hebcal/core@6.17.1':
+    resolution: {integrity: sha512-M/Cez/pU18kfGtQdsaeF4K5LM5pasQz5vute1Bm1DE/hAU3+TZFzYS79XIJxycu63SraY7buYLUQnbTP2YSdnA==}
+    engines: {node: '>= 22'}
+
   '@hebcal/hdate@0.23.1':
     resolution: {integrity: sha512-lpvYpDc1Oe23XPClptNH6XEe2NA8Tb8iaUJ9/5Er1k04H9iHYB5YQnWsAg83R8l5SPOEUQnybeYizvSRSbBKCg==}
+
+  '@hebcal/learning@6.13.2':
+    resolution: {integrity: sha512-KLQfl9HQtXdHoyvbDaGjXQObLYfw4uJehRDN4gzmEyYUcYseDFtRbGmNrwr72QbESyY0eauACYqB9ngxS0ZmJA==}
+    engines: {node: '>= 18.0.0'}
 
   '@hebcal/noaa@0.12.4':
     resolution: {integrity: sha512-M7bkeWUP54+h34OMlkyuu0ZuUV9URnEbG9dxakeA1totMhvIvHrVEVzKznmpykMbKkystC4C3BDg1fG7Qfl2pA==}
@@ -6102,6 +6113,10 @@ packages:
     resolution: {integrity: sha512-k9lSsjl36EJdK7I06v7APZCbyGT2vMTsYSRX1Q2nbYmnkBqgUhRkAuzH08Ciotteu/PLJmIF2+tti7o3C/ts2g==}
     engines: {node: '>=18'}
 
+  quick-lru@8.0.0:
+    resolution: {integrity: sha512-wuV1TowawrTfnwGvYbjYE1vwKAO0yO0rcEgHz0y9/Lz+v79WqQtRLLpLYYCZJY/tacCb9zVDMDJCJ04DKVZgfg==}
+    engines: {node: '>=22'}
+
   range-parser@1.2.1:
     resolution: {integrity: sha512-Hrgsx+orqoygnmhFbKaHE6c296J+HTAQXoxEF6gNupROmmGJRoyzfG3ccAveqCBrwr/2yxQ5BVd/GTl5agOwSg==}
     engines: {node: '>= 0.6'}
@@ -6832,11 +6847,17 @@ packages:
   temporal-polyfill@1.0.6:
     resolution: {integrity: sha512-tYyEry1HLGUDbm2356W3iYD0OZdo7rlP7h98Zr/EnjqLZQwTAfcBDUvJnJbfA15v/vQad57hJZScG5O0W2oKEA==}
 
+  temporal-polyfill@1.0.9:
+    resolution: {integrity: sha512-DPZZyb4Q8fwVUtWCN0Ugj4ZEHC0BfNHJxqRkNKpCSC9A0m7KowVRBz6mq8SjVvafMG+f7y8uioOICCNmj+j84Q==}
+
   temporal-spec@1.0.1:
     resolution: {integrity: sha512-wxVoanmDeavXie1vu2JaQ3WIc3JZnWAOYFBsJyATaVsXsycKYUflGsyBmrRSnoCpZJpwPyr38VpgSUlQ8CbFxg==}
 
   temporal-utils@1.0.3:
     resolution: {integrity: sha512-9jbTSX3HvkOWvDpNpFzwX/d1mkCrgQgwLmVTOEiuocZGKHsrQJtttGZFmybJ2zYP5zCSZuU5ZyeS8+eOEPABiQ==}
+
+  temporal-utils@1.0.5:
+    resolution: {integrity: sha512-8gRTzLbYDO3e4riWZ+wbKQ70Q8A5j8EI7fpSPgni151f/dDg26mPwfin1d/xk0TssDGuPE3hNfUwWsZf9DZi3A==}
 
   tempy@3.2.0:
     resolution: {integrity: sha512-d79HhZya5Djd7am0q+W4RTsSU+D/aJzM+4Y4AGJGuGlgM2L6sx5ZvOYTmZjqPhrDrV6xJTtRSm1JCLj6V6LHLQ==}
@@ -8750,7 +8771,20 @@ snapshots:
       quick-lru: 7.3.0
       temporal-polyfill: 1.0.6
 
+  '@hebcal/core@6.17.1':
+    dependencies:
+      '@hebcal/hdate': 0.23.1
+      '@hebcal/noaa': 0.12.4
+      quick-lru: 8.0.0
+      temporal-polyfill: 1.0.9
+
   '@hebcal/hdate@0.23.1': {}
+
+  '@hebcal/learning@6.13.2':
+    dependencies:
+      '@hebcal/core': 6.17.1
+      '@hebcal/hdate': 0.23.1
+      quick-lru: 8.0.0
 
   '@hebcal/noaa@0.12.4':
     dependencies:
@@ -14308,6 +14342,8 @@ snapshots:
 
   quick-lru@7.3.0: {}
 
+  quick-lru@8.0.0: {}
+
   range-parser@1.2.1: {}
 
   rc@1.2.8:
@@ -15238,9 +15274,16 @@ snapshots:
       temporal-spec: 1.0.1
       temporal-utils: 1.0.3
 
+  temporal-polyfill@1.0.9:
+    dependencies:
+      temporal-spec: 1.0.1
+      temporal-utils: 1.0.5
+
   temporal-spec@1.0.1: {}
 
   temporal-utils@1.0.3: {}
+
+  temporal-utils@1.0.5: {}
 
   tempy@3.2.0:
     dependencies:

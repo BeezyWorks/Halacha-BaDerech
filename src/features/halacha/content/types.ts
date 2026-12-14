@@ -43,6 +43,8 @@ export interface Unit {
   saSeif?: number
   /** MB `seifim` only: its dibur hamaschil (also still the start of `text`). */
   dh?: string
+  /** An English translation of the unit, where an openly licensed one exists (scripts/ingest-english.mjs). */
+  en?: string
 }
 
 export interface Comment {

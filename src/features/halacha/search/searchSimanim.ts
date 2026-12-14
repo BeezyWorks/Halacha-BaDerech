@@ -7,10 +7,14 @@ import { isCovered } from '../coverage'
 export const SEFER_KEYWORDS: Record<string, string[]> = {
   oc: ['אורח חיים', 'או״ח', 'orach chaim', 'orach chayim', 'orach hayim', 'oc'],
   yd: ['יורה דעה', 'יו״ד', 'yoreh deah', "yoreh de'ah", 'yoreh dea', 'yd'],
-  eh: ['אבן העזר', 'אבהע״ז', 'even haezer', 'even ha ezer', 'eh'],
+  eh: ['אבן העזר', 'אה״ע', 'אבהע״ז', 'even haezer', 'even ha ezer', 'eh'],
   cm: ['חושן משפט', 'חו״מ', 'choshen mishpat', 'choshen mishpot', 'cm'],
   mb: ['משנה ברורה', 'מ״ב', 'mishna berura', 'mishnah berurah', 'mishna brura', 'mb'],
   kitzur: ['קיצור שולחן ערוך', 'קיצור', 'kitzur shulchan aruch', 'kitzur', 'ksa'],
+  'ahs-oc': ['ערוה״ש או״ח', 'ערוך השולחן אורח חיים', 'aruch hashulchan oc', 'ahs oc'],
+  'ahs-yd': ['ערוה״ש יו״ד', 'ערוך השולחן יורה דעה', 'aruch hashulchan yd', 'ahs yd'],
+  'ahs-eh': ['ערוה״ש אה״ע', 'ערוך השולחן אבן העזר', 'aruch hashulchan eh', 'ahs eh'],
+  'ahs-cm': ['ערוה״ש חו״מ', 'ערוך השולחן חושן משפט', 'aruch hashulchan cm', 'ahs cm'],
 }
 
 /** One row of a siman list: a siman of a sefer, with its heading when it has one. */
