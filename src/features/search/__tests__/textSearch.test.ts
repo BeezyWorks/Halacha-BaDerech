@@ -1,7 +1,7 @@
 import { matchIds, queryWords, snippet } from '../textSearch'
 
 describe('text search', () => {
-  const shards = new Map([
+  const shards = new Map<string, Record<string, number[]>>([
     ['kj', { כירה: [253001, 253002], כירים: [253003] }],
     ['ab', { אבל: [253002] }],
   ])

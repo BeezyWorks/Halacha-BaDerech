@@ -1,25 +1,24 @@
 import type { LastLocation } from '@/features/history/store/historyStore'
 
-/** A siman's reader, optionally scrolled to (and opening) one seif. Every sefer has its own route. */
-export function simanHref(sefer: string, siman: number, seif?: number) {
-  const params = { siman: String(siman), ...(seif ? { seif: String(seif) } : {}) }
-  switch (sefer) {
-    case 'mb':
-      return { pathname: '/mishna-berura/[siman]', params } as const
-    case 'kitzur':
-      return { pathname: '/kitzur/[siman]', params } as const
-    default:
-      return { pathname: '/shulchan-aruch/[sefer]/[siman]', params: { sefer, ...params } } as const
-  }
+/** A siman's reader, optionally opened at one seif (or, in the Mishna Berura, one seif katan). */
+export function simanHref(sefer: string, siman: number, seif?: number, sk?: number) {
+  return {
+    pathname: '/[sefer]/[siman]',
+    params: {
+      sefer,
+      siman: String(siman),
+      ...(seif && seif > 1 ? { seif: String(seif) } : {}),
+      ...(sk ? { sk: String(sk) } : {}),
+    },
+  } as const
 }
 
 export const hrefFor = (location: LastLocation) =>
   simanHref(location.sefer, location.siman, location.seif)
 
-/** Where "back" from a siman goes: the sefer's list (a chelek's own list for Shulchan Aruch). */
-export const seferRootHref = (sefer: string) =>
-  sefer === 'mb'
-    ? ('/mishna-berura' as const)
-    : sefer === 'kitzur'
-      ? ('/kitzur' as const)
-      : ({ pathname: '/shulchan-aruch/[sefer]', params: { sefer } } as const)
+/** A sefer's own page: its hilchos (a Shulchan Aruch chelek) or its simanim (the Kitzur). */
+export const seferHref = (sefer: string) => ({ pathname: '/[sefer]', params: { sefer } }) as const
+
+/** One section of a chelek: its simanim. */
+export const hilchosHref = (chelek: string, index: number) =>
+  ({ pathname: '/[sefer]/hilchos/[index]', params: { sefer: chelek, index: String(index) } }) as const

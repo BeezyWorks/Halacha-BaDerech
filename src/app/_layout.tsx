@@ -1,4 +1,4 @@
-import { DesignFonts, SemanticColor, useColorResolver, useThemeMode } from '@beezyworks/design'
+import { DesignFonts, SemanticColor, useAppearance, useColorResolver } from '@beezyworks/design'
 import { useFonts } from 'expo-font'
 import { DefaultTheme, Stack, ThemeProvider } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
@@ -12,7 +12,7 @@ import { ThemeRoot } from '@/navigation/ThemeRoot'
 
 function RootNavigator() {
   const resolve = useColorResolver()
-  const dark = useThemeMode() === 'dark'
+  const dark = useAppearance() === 'dark'
   return (
     <ThemeProvider
       value={{
@@ -30,7 +30,11 @@ function RootNavigator() {
     >
       <StatusBar style={dark ? 'light' : 'dark'} />
       <SheetRoot>
-        <Stack screenOptions={{ headerShown: false }} />
+        <Stack screenOptions={{ headerShown: false }}>
+          {/* Appearance and search take the whole screen and close back to where they were opened. */}
+          <Stack.Screen name="appearance" options={{ presentation: 'fullScreenModal' }} />
+          <Stack.Screen name="search" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
+        </Stack>
       </SheetRoot>
     </ThemeProvider>
   )

@@ -1,6 +1,5 @@
 import { Icon, ListRow, SemanticColor, SettingsCard, Stack, Text } from '@beezyworks/design'
 import Constants from 'expo-constants'
-import { useRouter } from 'expo-router'
 import React, { useEffect, useState } from 'react'
 import { Linking } from 'react-native'
 
@@ -20,7 +19,6 @@ const rangesLabel = (ranges: [number, number][]) =>
 
 /** Attribution: every Sefaria version the app shows, with its license (public/content/sources.json). */
 export function AboutScreen() {
-  const router = useRouter()
   const [sources, setSources] = useState<Sources>()
   const version = Constants.expoConfig?.version ?? '—'
 
@@ -72,7 +70,7 @@ export function AboutScreen() {
   }
 
   return (
-    <PageLayout title="About" onBack={() => router.back()}>
+    <PageLayout title="About">
       <SettingsCard>
         <Text variant="headline">Halacha BaDerech</Text>
         <Text variant="body">

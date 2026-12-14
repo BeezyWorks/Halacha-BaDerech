@@ -1,113 +1,64 @@
-import {
-  Grid,
-  PhotoBackground,
-  RtlScope,
-  ScrollStack,
-  Stack,
-  TAB_BAR_CONTENT_GAP,
-  Text,
-  isFloatingTabBar,
-  useIsWideWebNav,
-  useSideNavWidth,
-  useTabBarHeight,
-} from '@beezyworks/design'
+import { GlassIconButton, RtlScope, Screen, ScrollStack, SearchField, Stack } from '@beezyworks/design'
 import { useRouter } from 'expo-router'
-import React from 'react'
-import { Platform, useWindowDimensions } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import React, { useMemo } from 'react'
 
-import { GlassTile } from '@/components/GlassTile'
-import { usePhotoStatusBar } from '@/lib/usePhotoStatusBar'
-import { SavedList } from '../bookmarks/components/SavedList'
 import { useHistoryStore } from '../history/store/historyStore'
-import { ContinueButton } from './components/ContinueButton'
-import { RecentList } from './components/RecentList'
-
-// Placeholder: the aron kodesh with stained-glass windows (blurred and warmed).
-const aronKodesh = require('../../../assets/images/synagogue-ark.jpg')
-
-// The home column's cap on a wide layout, so the tiles stay tiles.
-const MAX_WIDTH = 720
+import { ContinueCard } from './components/ContinueCard'
+import { Shelf } from './components/Shelf'
+import { TodayCard } from './components/TodayCard'
+import { yomiFor } from './yomi'
 
 /**
- * Home, over a synagogue ark photo like the siddur's luach over the kotel:
- * the app's name in the display serif, a glass pill to continue where the
- * user left off, glass tiles for the three works, then their recent places,
- * bookmarks and notes in glass panels. The photo runs under the status bar
- * and, on wide web, under the (frosted) side rail.
+ * Home, as Limud's: the search-or-go-to field with saved and settings beside
+ * it; where you left off (an ink card) beside today's yomi schedules (a paper
+ * card); then the shelf — a tile per chelek and the Kitzur, and the selected
+ * one's hilchos.
  */
 export function HomeScreen() {
-  usePhotoStatusBar()
   const router = useRouter()
-  const insets = useSafeAreaInsets()
-  const { height: windowHeight } = useWindowDimensions()
-  const isWideWeb = useIsWideWebNav()
-  const sideNavWidth = useSideNavWidth()
-  const tabBarHeight = useTabBarHeight()
-  const lastLocation = useHistoryStore((s) => s.lastLocation)
-
-  // Room for the bottom pill, which floats over content only on iOS (this
-  // screen skips `Screen` to run the photo edge to edge).
-  const bottomPad = isFloatingTabBar && tabBarHeight ? tabBarHeight + TAB_BAR_CONTENT_GAP : 0
-  // Web needs a concrete height to scroll within (see `Screen`); a docked
-  // bottom bar on narrow web takes its own row out of the window.
-  const height =
-    Platform.OS === 'web' ? windowHeight - (isWideWeb ? 0 : (tabBarHeight ?? 0)) : undefined
+  const last = useHistoryStore((s) => s.lastLocation)
+  // Today's schedules; the date is read once per visit to Home.
+  const today = useMemo(() => new Date(), [])
+  const yomi = useMemo(() => yomiFor(today), [today])
 
   return (
-    <PhotoBackground source={aronKodesh} height={height}>
-      <Stack direction="row" fill>
-        {isWideWeb ? <Stack width={sideNavWidth} /> : null}
-        <Stack grow width={0}>
-          <ScrollStack showsVerticalScrollIndicator={false}>
-            <Stack
-              width="100%"
-              maxWidth={MAX_WIDTH}
-              alignSelf="center"
-              paddingTop={insets.top + 32}
-              paddingBottom={bottomPad + 24}
-              paddingHorizontal="md"
-              gap="lg"
-            >
-              <RtlScope>
-                <Stack paddingHorizontal="sm" align="end" gap="xs">
-                  <Text variant="bodySerif" onPhoto>
-                    Halacha BaDerech
-                  </Text>
-                  <Text variant="displayMedium" onPhoto>
-                    הלכה בדרך
-                  </Text>
-                </Stack>
-              </RtlScope>
-
-              {lastLocation ? <ContinueButton location={lastLocation} /> : null}
-
-              <Grid columns={3} rtl>
-                <GlassTile
-                  icon="bookshelf"
-                  title="שולחן ערוך"
-                  detail="ארבעה חלקים"
-                  onPress={() => router.push('/shulchan-aruch')}
-                />
-                <GlassTile
-                  icon="book-open"
-                  title="משנה ברורה"
-                  onPress={() => router.push('/mishna-berura')}
-                />
-                <GlassTile
-                  icon="scroll-text"
-                  title="קיצור"
-                  detail="שולחן ערוך"
-                  onPress={() => router.push('/kitzur')}
-                />
-              </Grid>
-
-              <RecentList />
-              <SavedList />
-            </Stack>
-          </ScrollStack>
+    <Screen width="content">
+      <ScrollStack padding="md" gap="lg" keyboardShouldPersistTaps="handled">
+        <Stack direction="row" align="center" gap="sm">
+          <Stack grow width={0}>
+            <SearchField
+              placeholder="Search or go to · או״ח רנג ב"
+              accessibilityLabel="Search or go to a siman"
+              onPress={() => router.push('/search')}
+            />
+          </Stack>
+          <GlassIconButton
+            inline
+            name="bookmark-outline"
+            accessibilityLabel="Saved"
+            onPress={() => router.push('/saved')}
+          />
+          <GlassIconButton
+            inline
+            name="settings"
+            accessibilityLabel="Settings"
+            onPress={() => router.push('/settings')}
+          />
         </Stack>
-      </Stack>
-    </PhotoBackground>
+        <RtlScope>
+          <Stack direction="row" gap="sm">
+            {last ? (
+              <Stack grow width={0}>
+                <ContinueCard location={last} />
+              </Stack>
+            ) : null}
+            <Stack grow width={0}>
+              <TodayCard date={today} readings={yomi} />
+            </Stack>
+          </Stack>
+        </RtlScope>
+        <Shelf />
+      </ScrollStack>
+    </Screen>
   )
 }

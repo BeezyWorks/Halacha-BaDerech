@@ -4,7 +4,10 @@
  * serves from the same origin. Native builds point EXPO_PUBLIC_CONTENT_BASE_URL
  * at the deployed site until content is bundled for offline use.
  */
-const BASE = process.env.EXPO_PUBLIC_CONTENT_BASE_URL ?? ''
+import { Platform } from 'react-native'
+
+/** Web serves the content itself (same origin); native builds fetch it from the deployed site. */
+const BASE = Platform.OS === 'web' ? '' : (process.env.EXPO_PUBLIC_CONTENT_BASE_URL ?? '')
 
 const cache = new Map<string, Promise<unknown>>()
 

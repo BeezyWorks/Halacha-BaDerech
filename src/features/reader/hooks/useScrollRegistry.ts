@@ -16,18 +16,29 @@ export function useScrollRegistry() {
   }, [])
 
   /** Scrolls to the sum of the keys' offsets (plus `base`); false if any is not laid out yet. */
-  const scrollToKeys = useCallback((keys: string[], base = 0, margin = 12) => {
+  const scrollToKeys = useCallback((keys: string[], base = 0, margin = 12, animated = true) => {
     let y = base
     for (const key of keys) {
       const offset = positions.current.get(key)
       if (offset === undefined) return false
       y += offset
     }
-    scrollRef.current?.scrollTo({ y: Math.max(0, y - margin), animated: true })
+    scrollRef.current?.scrollTo({ y: Math.max(0, y - margin), animated })
     return true
   }, [])
 
-  return { scrollRef, register, scrollToKeys }
+  /** The sum of the keys' offsets, or undefined if any is not laid out yet. */
+  const positionOf = useCallback((keys: string[]) => {
+    let y = 0
+    for (const key of keys) {
+      const offset = positions.current.get(key)
+      if (offset === undefined) return undefined
+      y += offset
+    }
+    return y
+  }, [])
+
+  return { scrollRef, register, scrollToKeys, positionOf }
 }
 
 export type ScrollRegistry = ReturnType<typeof useScrollRegistry>

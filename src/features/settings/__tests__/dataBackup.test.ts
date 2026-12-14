@@ -21,12 +21,12 @@ describe('data backup', () => {
     useNotesStore.setState({
       notes: [{ id: 'n1', location: loc, text: 'hi', createdAt: 1, updatedAt: 2 }],
     })
-    usePreferencesStore.setState({ navRailCollapsed: true })
+    usePreferencesStore.setState({ openMarginalia: true })
     const json = JSON.stringify(buildBackup())
 
     useBookmarksStore.setState({ bookmarks: [] })
     useNotesStore.setState({ notes: [] })
-    usePreferencesStore.setState({ navRailCollapsed: false })
+    usePreferencesStore.setState({ openMarginalia: false })
 
     const parsed = parseBackup(json)
     if (!parsed.ok) throw new Error(parsed.error)
@@ -34,9 +34,9 @@ describe('data backup', () => {
 
     expect(useBookmarksStore.getState().bookmarks).toHaveLength(1)
     expect(useNotesStore.getState().notes[0].text).toBe('hi')
-    expect(usePreferencesStore.getState().navRailCollapsed).toBe(true)
+    expect(usePreferencesStore.getState().openMarginalia).toBe(true)
     // Actions survive the merge.
-    expect(typeof usePreferencesStore.getState().toggleNavRailCollapsed).toBe('function')
+    expect(typeof usePreferencesStore.getState().setOpenMarginalia).toBe('function')
   })
 
   it('rejects non-backups and newer versions', () => {
@@ -52,13 +52,13 @@ describe('data backup', () => {
         version: 1,
         bookmarks: [{ id: 'ok', location: loc, createdAt: 1 }, { id: 5 }],
         notes: [{ id: 'bad' }],
-        preferences: { navRailCollapsed: 'yes', bogus: 1, content: { size: 20 } },
+        preferences: { openMarginalia: 'yes', bogus: 1, content: { size: 20 } },
       }),
     )
     if (!parsed.ok) throw new Error(parsed.error)
     expect(parsed.backup.bookmarks).toHaveLength(1)
     expect(parsed.backup.notes).toHaveLength(0)
-    expect(parsed.backup.preferences).not.toHaveProperty('navRailCollapsed')
+    expect(parsed.backup.preferences).not.toHaveProperty('openMarginalia')
     expect(parsed.backup.preferences).not.toHaveProperty('bogus')
     expect(parsed.backup.preferences.content).toMatchObject({ size: 20 })
   })

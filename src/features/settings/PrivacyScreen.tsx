@@ -1,15 +1,13 @@
 import { Stack, Text } from '@beezyworks/design'
-import { useRouter } from 'expo-router'
 import React from 'react'
 
 import { PageLayout } from '@/components/PageLayout'
 
 /** Public at /settings/privacy (the App Store privacy policy URL). */
 export function PrivacyScreen() {
-  const router = useRouter()
 
   return (
-    <PageLayout title="Privacy policy" onBack={() => router.back()}>
+    <PageLayout title="Privacy policy">
       <Text variant="body">
         Halacha BaDerech does not collect, store or share any personal information. There are no
         accounts, no analytics, no advertising and no third-party trackers.

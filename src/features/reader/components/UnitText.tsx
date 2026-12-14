@@ -1,4 +1,4 @@
-import { SemanticColor, Text } from '@beezyworks/design'
+import { SemanticColor, Text, type Typeface } from '@beezyworks/design'
 import React from 'react'
 
 import type { Run, SpanAnchor } from '../engine/types'
@@ -11,7 +11,11 @@ interface UnitTextProps {
   muted?: boolean
   /** Hagah runs in ktav Rashi (else just smaller regular type). */
   hagahInRashi?: boolean
+  /** The face of hagah runs when they are not in ktav Rashi. */
+  hagahTypeface?: Typeface
   onPress?: () => void
+  /** Tapping the leading mark (when the unit itself is not tappable). */
+  onPressLabel?: () => void
   onPressSpan?: (span: SpanAnchor) => void
 }
 
@@ -26,14 +30,22 @@ export const UnitText = React.memo(function UnitText({
   label,
   muted,
   hagahInRashi = true,
+  hagahTypeface,
   onPress,
+  onPressLabel,
   onPressSpan,
 }: UnitTextProps) {
   const color = muted ? SemanticColor.TextSecondary : undefined
   return (
     <Text content secondary={muted} selectable={false} color={color} onPress={onPress}>
       {label ? (
-        <Text content secondary={muted} bold color={SemanticColor.TextMarker}>
+        <Text
+          content
+          secondary={muted}
+          bold
+          color={SemanticColor.TextMarker}
+          onPress={onPressLabel}
+        >
           {`${label} `}
         </Text>
       ) : null}
@@ -43,6 +55,7 @@ export const UnitText = React.memo(function UnitText({
             content
             secondary={muted || (run.hagah && !hagahInRashi)}
             rashiScript={run.hagah && hagahInRashi}
+            typeface={run.hagah && !hagahInRashi ? hagahTypeface : undefined}
             color={color}
             underline={run.span?.color.text}
             highlight={run.span?.color.tint}

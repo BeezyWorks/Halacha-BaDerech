@@ -1,8 +1,20 @@
 import { gematria } from './content/parse'
 
 /** The works a location can point into. Shulchan Aruch's four chelakim, the
- * Mishna Berura (its own sefer) and the Kitzur Shulchan Aruch. */
-export const SEFARIM = ['oc', 'yd', 'eh', 'cm', 'mb', 'kitzur'] as const
+ * Mishna Berura (its own sefer), the Kitzur Shulchan Aruch and the Aruch
+ * HaShulchan's four chelakim. */
+export const SEFARIM = [
+  'oc',
+  'yd',
+  'eh',
+  'cm',
+  'mb',
+  'kitzur',
+  'ahs-oc',
+  'ahs-yd',
+  'ahs-eh',
+  'ahs-cm',
+] as const
 export type SeferId = (typeof SEFARIM)[number]
 
 /** An addressable seif — what bookmarks, notes and history attach to.
@@ -26,6 +38,10 @@ const SEFER_NAMES: Record<SeferId, string> = {
   cm: 'חושן משפט',
   mb: 'משנה ברורה',
   kitzur: 'קיצור שולחן ערוך',
+  'ahs-oc': 'ערוך השולחן אורח חיים',
+  'ahs-yd': 'ערוך השולחן יורה דעה',
+  'ahs-eh': 'ערוך השולחן אבן העזר',
+  'ahs-cm': 'ערוך השולחן חושן משפט',
 }
 
 /** Hebrew name of a sefer, falling back to the raw id for unknown ones. */
@@ -34,10 +50,14 @@ export const seferName = (sefer: string) => SEFER_NAMES[sefer as SeferId] ?? sef
 const SEFER_SHORT_NAMES: Record<SeferId, string> = {
   oc: 'או״ח',
   yd: 'יו״ד',
-  eh: 'אבהע״ז',
+  eh: 'אה״ע',
   cm: 'חו״מ',
   mb: 'משנה ברורה',
   kitzur: 'קיצור שו״ע',
+  'ahs-oc': 'ערוה״ש או״ח',
+  'ahs-yd': 'ערוה״ש יו״ד',
+  'ahs-eh': 'ערוה״ש אה״ע',
+  'ahs-cm': 'ערוה״ש חו״מ',
 }
 
 /** Short Hebrew name of a sefer (או״ח, יו״ד…), falling back to the full name. */
