@@ -9,7 +9,7 @@ import { catalog, worksById } from '@/features/halacha/data/catalog'
 import type { Sources } from '@/features/halacha/data/catalog'
 
 const SUPPORT_EMAIL = 'mattaniah@beezyworks.com'
-const BASE = process.env.EXPO_PUBLIC_CONTENT_BASE_URL ?? ''
+import { loadContent } from '../reader/services/contentRepository'
 
 /** "simanim א–ב, ח, כה" for a version that supplies only some simanim of a sefer. */
 const rangesLabel = (ranges: [number, number][]) =>
@@ -23,10 +23,7 @@ export function AboutScreen() {
   const version = Constants.expoConfig?.version ?? '—'
 
   useEffect(() => {
-    fetch(`${BASE}/content/sources.json`)
-      .then((r) => r.json())
-      .then(setSources)
-      .catch(() => setSources({}))
+    loadContent<Sources>('sources.json').then((s) => setSources(s ?? {}))
   }, [])
 
   // One card per group of sefarim; one line per distinct (work, version) in it.
@@ -34,6 +31,7 @@ export function AboutScreen() {
     { id: 'shulchanAruch', name: 'Shulchan Aruch and nosei keilim', seferIds: [] },
     { id: 'mishnaBerura', name: 'Mishna Berura and Biur Halacha', seferIds: [] },
     { id: 'kitzur', name: 'Kitzur Shulchan Aruch', seferIds: [] },
+    { id: 'aruchHaShulchan', name: 'Aruch HaShulchan', seferIds: [] },
   ]
   catalog.sefarim.forEach((s) => groups.find((g) => g.id === s.group)?.seferIds.push(s.id))
   const entriesFor = (seferIds: string[]) => {

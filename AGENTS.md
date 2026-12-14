@@ -109,6 +109,14 @@ same conventions.
   seif letter → the seif sheet, a floating siman/seif pill with a seif grid and
   siman picker. Appearance settings live in `preferencesStore` (v2: theme as in
   Siddur, Hebrew/commentary/English type, display toggles).
+- **Offline.** Native apps work fully offline: `pnpm pack:native`
+  (`scripts/pack-native.mjs`) packs public/content into one SQLite file per
+  sefer in `assets/content/*.db` (plus `common.db`), zlib-compressed JSON
+  keyed by content path, and writes `reader/services/dbAssets.ts` with a
+  content-hash version per file. `contentRepository.ts` (native) copies a db
+  out of the bundle once per version (expo-sqlite) and reads from it;
+  `contentRepository.web.ts` fetches `/content`. Rerun pack:native after any
+  ingest or `build-search`, and commit the .db files (~71 MB).
 - Search (`features/search`): references via `parseRef`, headings, and a
   sharded word index (`scripts/build-search.mjs` →
   `public/content/search/<sefer>/<shard>.json`; rebuild after any ingest).
@@ -153,9 +161,8 @@ scrolling).
 - Mishna Berura simanim 1-186 and 588 come from Wikisource and so are only as good as it
   is: sk 32 of siman 8 and sk 100 of siman 153 are missing there, and siman 36's
   Mishnat Sofrim appendix is not included.
-- No EAS project is linked yet. Native builds read content from the deployed
-  site (`EXPO_PUBLIC_CONTENT_BASE_URL=https://halacha.baderech.app` in
-  `eas.json`; put the same line in `.env.local` for local runs).
+- No EAS project is linked yet.
+- Long-press dictionary is not built yet (the one online feature to come).
 - `dist` is ~2.7k files / ~160 MB (content ~137 MB); Cloudflare allows 20k
   files and 25 MiB per file.
 
@@ -168,6 +175,7 @@ pnpm web             # dev server
 pnpm typecheck && pnpm test
 pnpm ingest          # refresh content from Sefaria (resumable; usage in the file header)
 node scripts/ingest-sefaria.mjs --sefer mb --simanim 1-186,588   # a subset; --force, --stats (MB alignment report)
+pnpm pack:native     # pack content into assets/content/*.db for the native apps
 pnpm deploy:web      # expo export + wrangler deploy (Cloudflare)
 ```
 

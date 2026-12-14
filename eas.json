@@ -5,10 +5,7 @@
   },
   "build": {
     "base": {
-      "pnpm": "12.3.4",
-      "env": {
-        "EXPO_PUBLIC_CONTENT_BASE_URL": "https://halacha.baderech.app"
-      }
+      "pnpm": "12.3.4"
     },
     "development": {
       "extends": "base",

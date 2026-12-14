@@ -18,7 +18,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "release:dry": "semantic-release --dry-run --no-ci",
-    "prepare": "husky || true"
+    "prepare": "husky || true",
+    "pack:native": "node scripts/pack-native.mjs"
   },
   "dependencies": {
     "@beezyworks/design": "workspace:*",
@@ -42,8 +43,10 @@
     "expo-linking": "~57.0.11",
     "expo-router": "~57.0.23",
     "expo-splash-screen": "~57.0.8",
+    "expo-sqlite": "~57.0.7",
     "expo-status-bar": "~57.0.1",
     "expo-system-ui": "~57.0.3",
+    "fflate": "0.8.2",
     "lucide-react-native": "^1.44.0",
     "moment": "^2.30.1",
     "react": "19.2.3",
