@@ -5,6 +5,7 @@ import React from 'react'
 import { GlassPill, glassIcon } from '@/components/GlassPill'
 import { useReportIssue } from '../../feedback/useReportIssue'
 import { useHistoryStore } from '../../history/store/historyStore'
+import { useShareSeif } from '../../share/ShareSheet'
 import { seferName, seifLabel, simanLabel } from '../types'
 
 /**
@@ -24,12 +25,19 @@ export function ReaderMenu({
 }) {
   const router = useRouter()
   const openReport = useReportIssue()
+  const shareSeif = useShareSeif()
   // Select the stable slice; derive the seif from it.
   const last = useHistoryStore((s) => s.lastLocation)
   const at = seif ?? (last?.sefer === sefer && last.siman === siman ? last.seif : undefined)
 
   const items: OverflowMenuItem[] = [
-    // Share goes here (just before Report).
+    // With no seif known, the siman itself (seif 1 is its plain link).
+    {
+      key: 'share',
+      label: 'Share',
+      icon: 'share',
+      onPress: () => shareSeif({ sefer, siman, seif: at ?? 1 }),
+    },
     {
       key: 'report',
       label: 'Report an issue',

@@ -13,6 +13,7 @@ import { BookmarkButton } from '../../bookmarks/components/BookmarkButton'
 import { NotesButton } from '../../notes/components/NotesButton'
 import { SeifNoteBar } from '../../notes/components/SeifNoteBar'
 import { seifNoteOf, useNotesStore } from '../../notes/store/notesStore'
+import { ShareButton } from '../../share/ShareButton'
 import { BiurHalachaPanel } from '../components/BiurHalachaPanel'
 import { SeifPanel } from '../components/SeifPanel'
 import type { SimanBundle } from '../content/types'
@@ -126,7 +127,7 @@ export function SeifViewerTitle() {
   )
 }
 
-/** The note and bookmark of the seif the viewer is on, in one glass pill as on the tablet page. */
+/** The note, bookmark and share of the seif the viewer is on, in one glass pill as on the tablet page. */
 export function SeifViewerActions() {
   const bundle = useSeifViewerStore((s) => s.bundle)
   const seif = useSeifViewerStore((s) => s.seifim[s.index])
@@ -137,6 +138,7 @@ export function SeifViewerActions() {
     <GlassPill>
       <NotesButton glass location={location} onPress={() => setNoteOpen(true)} />
       <BookmarkButton glass location={location} />
+      <ShareButton glass overlay location={location} />
     </GlassPill>
   )
 }

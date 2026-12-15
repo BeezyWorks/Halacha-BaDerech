@@ -160,6 +160,12 @@ same conventions.
   Sefaria translations.
 - Aruch HaShulchan: sefarim `ahs-oc|yd|eh|cm`, plain seifim; copyrighted
   simanim (YD 123-182, 203-239, 332; EH 66-118) are absent (coverage).
+- **Share** (`features/share`): a seif's link and QR code in the sheet (`useShareSeif`,
+  `ShareCard`): the DL `QRCode` with the app's logo (`qrLogo` in `ThemeRoot`,
+  `assets/images/qr-logo.png`), Share link, Copy link (expo-clipboard), and the QR as an image
+  (download on web, share sheet on iOS). Links are `/<sefer>/<siman>?seif=` on the page's origin
+  on web and `SITE_URL` (`EXPO_PUBLIC_SITE_URL`) on native. From the seif viewer's pill
+  (`ShareButton`, over the viewer) and the reader's overflow menu.
 - No progress tracking (deliberately).
 - The app is free/non-commercial, so CC-BY-NC versions are allowed;
   publisher-copyright versions never are.
