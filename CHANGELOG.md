@@ -1,3 +1,11 @@
+# [1.4.0](https://github.com/BeezyWorks/Halacha-BaDerech/compare/v1.3.0...v1.4.0) (2026-12-15)
+
+
+### Features
+
+* **reader:** note in the seif viewer's header pill; a tapped comment washes its words in the seif ([6a18e2a](https://github.com/BeezyWorks/Halacha-BaDerech/commit/6a18e2ae9230117a5e80f3131981b55d51c26ace))
+* **reader:** seif viewer on phones that pages between seifim, with a dh going to every work on it ([4ffdaa0](https://github.com/BeezyWorks/Halacha-BaDerech/commit/4ffdaa0bb4acbb7671981dff1a160ea6ba37447d))
+
 # [1.3.0](https://github.com/BeezyWorks/Halacha-BaDerech/compare/v1.2.0...v1.3.0) (2026-12-15)
 
 
