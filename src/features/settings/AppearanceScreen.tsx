@@ -74,18 +74,14 @@ const PREVIEW_ENGLISH =
 /** Two of Orach Chaim's nosei keilim, for the preview's markers. */
 const [FIRST, SECOND] = noseiKeilimOf('oc')
 
-/** A nosei keilim's span in the preview: underlined and washed in the work's color (or the neutral
- * one when the letters aren't colored), with its letter raised after it. */
+/** A nosei keilim's span in the preview, as the reader draws it: the words plain, its letter raised
+ * after them in the work's color. */
 function Span({ work, label, children }: { work: string; label: string; children: string }) {
-  const { neutral } = useTypography()
-  const color = neutral ?? workColor(work)
   return (
     <>
-      <Text content underline={color.text} highlight={color.tint}>
-        {children}
-      </Text>
-      <Text content superscript bold color={color.text}>
-        {label}
+      {children}
+      <Text content superscript bold color={workColor(work).text}>
+        {` ${label} `}
       </Text>
     </>
   )
@@ -256,11 +252,6 @@ export function AppearanceScreen() {
         </SettingsCard>
 
         <SettingsCard title="Display">
-          <ToggleSetting
-            title="Color the נושאי כלים letters"
-            enabled={p.colorLetters}
-            onSwitch={p.setColorLetters}
-          />
           <ToggleSetting title="ניקוד where available" enabled={p.nikud} onSwitch={p.setNikud} />
         </SettingsCard>
       </ScrollStack>

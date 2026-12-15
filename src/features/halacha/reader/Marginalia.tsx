@@ -4,12 +4,11 @@ import React from 'react'
 import type { CommentGroup } from '../../reader/engine/types'
 import type { Comment } from '../content/types'
 import { worksById } from '../data/catalog'
-import type { Typography } from './useTypography'
 
 const abbr = (work: string) => worksById[work]?.abbr ?? work
 
 /** "ט״ז 2 · מ״א 1": which nosei keilim speak on the seif, each in its color, and how often. */
-function Summary({ groups, colored }: { groups: CommentGroup<Comment>[]; colored: boolean }) {
+function Summary({ groups }: { groups: CommentGroup<Comment>[] }) {
   return (
     <Text variant="label">
       {groups.map((g, i) => (
@@ -19,7 +18,7 @@ function Summary({ groups, colored }: { groups: CommentGroup<Comment>[]; colored
               {' · '}
             </Text>
           ) : null}
-          <Text variant="label" bold color={colored ? g.color.text : SemanticColor.TextAccent}>
+          <Text variant="label" bold color={g.color.text}>
             {abbr(g.work)}
           </Text>
           <Text variant="label" color={SemanticColor.TextSecondary}>{` ${g.comments.length}`}</Text>
@@ -36,11 +35,9 @@ function Summary({ groups, colored }: { groups: CommentGroup<Comment>[]; colored
 export const Marginalia = React.memo(function Marginalia({
   groups,
   onOpen,
-  typography,
 }: {
   groups: CommentGroup<Comment>[]
   onOpen: () => void
-  typography: Typography
 }) {
   if (!groups.length) return null
   return (
@@ -51,7 +48,7 @@ export const Marginalia = React.memo(function Marginalia({
     >
       {/* Right-aligned under the Hebrew text; the chevron on its left points onward, as Hebrew reads. */}
       <Stack direction="rowReverse" align="center" gap="xs" paddingVertical="xs">
-        <Summary groups={groups} colored={typography.colorLetters} />
+        <Summary groups={groups} />
         <Icon name="chevron-left" size={14} color={SemanticColor.TextSecondary} />
       </Stack>
     </Touchable>

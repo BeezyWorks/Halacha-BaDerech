@@ -52,8 +52,6 @@ interface PreferencesState {
   commentaryTypeface: Typeface
   /** English: its own size and line height. */
   english: { size: number; leading: number }
-  /** Color each nosei keilim's letters and spans in its own color. */
-  colorLetters: boolean
   /** Show nikud where the text has it (the Kitzur). */
   nikud: boolean
   /** The chelek tile last selected on Home. */
@@ -71,7 +69,6 @@ interface PreferencesState {
   setCommentaryTypeface: (value: Typeface) => void
   setEnglishSize: (value: number) => void
   setEnglishLeading: (value: number) => void
-  setColorLetters: (value: boolean) => void
   setNikud: (value: boolean) => void
   setHomeShelf: (value: string) => void
   setWorkFor: (chelek: string, work: ChelekWork) => void
@@ -80,7 +77,8 @@ interface PreferencesState {
 
 /**
  * Version 1 stored `colorScheme: 'system' | 'light' | 'sepia' | 'dark'`; version 2 had
- * `openMarginalia` (the nosei keilim opened inline under each seif, now read in the seif viewer).
+ * `openMarginalia` (the nosei keilim opened inline under each seif, now read in the seif viewer);
+ * version 3 had `colorLetters` (the nosei keilim's letters are always in their colors now).
  */
 function migrate(persisted: unknown, version: number) {
   const state = (persisted ?? {}) as Record<string, unknown>
@@ -96,6 +94,7 @@ function migrate(persisted: unknown, version: number) {
     delete state.navRailCollapsed
   }
   if (version < 3) delete state.openMarginalia
+  if (version < 4) delete state.colorLetters
   return state
 }
 
@@ -110,7 +109,6 @@ export const usePreferencesStore = create<PreferencesState>()(
       },
       commentaryTypeface: Typeface.FrankRuhlLibre,
       english: { size: DEFAULT_ENGLISH_SIZE, leading: DEFAULT_ENGLISH_LEADING },
-      colorLetters: true,
       nikud: true,
       homeShelf: 'oc',
       workFor: {},
@@ -137,7 +135,6 @@ export const usePreferencesStore = create<PreferencesState>()(
         set((s) => ({
           english: { ...s.english, leading: clamp(tenth(leading), LEADING_MIN, LEADING_MAX) },
         })),
-      setColorLetters: (colorLetters) => set({ colorLetters }),
       setNikud: (nikud) => set({ nikud }),
       setHomeShelf: (homeShelf) => set({ homeShelf }),
       setWorkFor: (chelek, work) => set((s) => ({ workFor: { ...s.workFor, [chelek]: work } })),
@@ -146,7 +143,7 @@ export const usePreferencesStore = create<PreferencesState>()(
     {
       name: 'halacha-preferences',
       storage: zustandStorage,
-      version: 3,
+      version: 4,
       migrate: migrate as never,
     },
   ),

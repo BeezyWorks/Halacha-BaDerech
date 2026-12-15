@@ -74,7 +74,7 @@ export const SeifBlock = React.memo(function SeifBlock({
   comments: ReadonlyMap<string, Comment>
 }) {
   const runs = useMemo(() => {
-    const r = seifRuns(unit, enabled, comments, typography.neutral)
+    const r = seifRuns(unit, enabled, comments)
     return typography.nikud ? r : withoutNikud(r)
   }, [unit, enabled, comments, typography])
   return (
@@ -95,7 +95,7 @@ export const SeifBlock = React.memo(function SeifBlock({
         words={seifWords('reader', sefer, siman, unit.n)}
       />
       {english && unit.en ? <EnglishText text={unit.en} rule={ENGLISH_RULE} /> : null}
-      <Marginalia groups={groups} onOpen={() => onOpenSeif(unit.n)} typography={typography} />
+      <Marginalia groups={groups} onOpen={() => onOpenSeif(unit.n)} />
     </SeifFrame>
   )
 })
@@ -146,7 +146,7 @@ export const MbSeifBlock = React.memo(function MbSeifBlock({
           {english && sk.en ? <EnglishText text={sk.en} rule={ENGLISH_RULE} /> : null}
         </Stack>
       ))}
-      <Marginalia groups={groups} onOpen={() => onOpenSeif(base.n)} typography={typography} />
+      <Marginalia groups={groups} onOpen={() => onOpenSeif(base.n)} />
     </SeifFrame>
   )
 })

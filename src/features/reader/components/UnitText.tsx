@@ -30,8 +30,8 @@ interface UnitTextProps {
 
 /**
  * One unit's text as running Hebrew: hagah runs set apart, commentary spans
- * underlined and tinted in their work's color with a small raised label after
- * them. Spans and the unit are nested `Text`s (not buttons), so tapping a
+ * plain (tinted only while active) with a small raised label after them in
+ * their work's color. Spans and the unit are nested `Text`s (not buttons), so tapping a
  * span runs its handler and not the unit's — on RN and RN Web alike.
  */
 export const UnitText = React.memo(function UnitText({

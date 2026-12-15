@@ -307,7 +307,7 @@ function SimanBody({
               <LayerChip
                 key={w}
                 label={worksById[w]?.abbr ?? w}
-                color={typography.neutral ?? workColor(w)}
+                color={workColor(w)}
                 selected={enabled.has(w)}
                 onPress={() => toggleWork(sefer, w)}
               />
