@@ -2,7 +2,6 @@ import {
   ChipScroller,
   EmptyState,
   GlassBackButton,
-  GlassIconButton,
   Screen,
   ScrollStack,
   SemanticColor,
@@ -35,6 +34,7 @@ import { LayerChip } from '../reader/LayerChip'
 import { MbSeifBlock, SeifBlock } from '../reader/SeifBlocks'
 import { SimanPicker } from '../reader/SimanPicker'
 import { SimanPill } from '../reader/SimanPill'
+import { ReaderMenu } from '../reader/ReaderMenu'
 import { WorkSwitch } from '../reader/WorkSwitch'
 import { useTypography } from '../reader/useTypography'
 import { seferName } from '../types'
@@ -115,12 +115,7 @@ export function ReaderScreen() {
             </Text>
           )}
         </Stack>
-        <GlassIconButton
-          inline
-          name="text-size"
-          accessibilityLabel="Appearance"
-          onPress={() => router.push('/appearance')}
-        />
+        <ReaderMenu sefer={sefer} siman={siman} />
       </Stack>
       {state.status === 'ready' ? (
         <SimanBody

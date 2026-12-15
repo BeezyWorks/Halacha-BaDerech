@@ -2,6 +2,7 @@ import { Stack } from '@beezyworks/design'
 import { DictionaryProvider, type ContentSource, type OpenSheet } from '@beezyworks/dictionary'
 import React, { useCallback } from 'react'
 
+import { useReportDefinition } from '../feedback/definitionReport'
 import { useSheet } from '../sheet/SheetRoot'
 
 /**
@@ -43,8 +44,15 @@ export function DictionaryRoot({ children }: { children: React.ReactNode }) {
       }),
     [sheet],
   )
+  // The card's report button, as in Siddur: the word, where it is and what the card showed.
+  const { onReport, label } = useReportDefinition()
   return (
-    <DictionaryProvider content={content} openSheet={openSheet}>
+    <DictionaryProvider
+      content={content}
+      openSheet={openSheet}
+      onReport={onReport}
+      reportLabel={label}
+    >
       {children}
     </DictionaryProvider>
   )

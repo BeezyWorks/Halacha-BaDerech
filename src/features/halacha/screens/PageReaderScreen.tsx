@@ -2,7 +2,6 @@ import {
   ChipScroller,
   EmptyState,
   GlassBackButton,
-  GlassIconButton,
   Screen,
   ScrollStack,
   SemanticColor,
@@ -44,6 +43,7 @@ import { EnglishText } from '../reader/EnglishText'
 import { LayerChip } from '../reader/LayerChip'
 import { SimanPicker } from '../reader/SimanPicker'
 import { SeifGrid, SimanPill } from '../reader/SimanPill'
+import { ReaderMenu } from '../reader/ReaderMenu'
 import { WorkSwitch } from '../reader/WorkSwitch'
 import { useTypography } from '../reader/useTypography'
 import { seifRuns, withoutNikud } from '../runs'
@@ -125,12 +125,7 @@ export function PageReaderScreen() {
       {nav}
       <Stack grow width={0} direction="row" align="center" justify="end" gap="sm">
         {actions}
-        <GlassIconButton
-          inline
-          name="text-size"
-          accessibilityLabel="Appearance"
-          onPress={() => router.push('/appearance')}
-        />
+        <ReaderMenu sefer={sefer} siman={siman} />
       </Stack>
     </Stack>
   )
