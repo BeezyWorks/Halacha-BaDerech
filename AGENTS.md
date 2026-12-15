@@ -116,18 +116,20 @@ same conventions.
   seif letter → the seif sheet, a floating siman/seif pill with a seif grid and
   siman picker. Appearance settings live in `preferencesStore` (v2: theme as in
   Siddur, Hebrew/commentary/English type, display toggles).
-- **Tablet page** (`screens/ReaderRoute` → `PageReaderScreen`, `halacha/page/`): at >= 700pt
-  a Shulchan Aruch siman opens as a page: the text in the middle, each enabled mefaresh in its
-  own panel. `page/panels.ts` fills slots by a fixed priority per chelek (OC: ט״ז, מג״א, מ״ב,
-  ביה״ל, באה״ט, שע״ת, …; YD: ש״ך, ט״ז, …): the right column, the left column (both only at
-  >= 1000pt), then the band below in one, two and three columns; past that the last column
-  takes the rest as tabs. Panels maximize (a column to half the width, a band column to 70% of
-  the height, folding its neighbours) and minimize to a strip. The MB and Biur Halacha are
-  panels on Orach Chaim (`page/pageData.mergePage`), so the switch is only שו״ע / ערוה״ש there.
-  The siman/seif pill and a bookmark for the current seif are in the header; there is no seif
-  sheet. Panels scroll on their own and follow the seif at the reading line; a marker in the
-  text scrolls its panel to the comment, a comment washes its DH in the text. Kitzur and Aruch
-  HaShulchan keep the reading column.
+- **Tablet page** (`screens/ReaderRoute` → `PageReaderScreen`, `halacha/page/`): at >= 700pt a
+  Shulchan Aruch siman opens as a page: the text in the middle, each enabled mefaresh in its own
+  panel. `page/panels.ts` fills slots by a fixed priority per chelek (OC: ט״ז, מג״א, מ״ב, ביה״ל,
+  באה״ט, שע״ת, …; YD: ש״ך, ט״ז, …): the right column, the left column (both only at >= 1000pt),
+  then the band below in one, two and three columns; past that the last column takes the rest as
+  tabs. Panels maximize (a column to half the width, a band column to 70% of the height, folding
+  its neighbours; diagonal-arrow icons) and minimize to a strip at their edge (panel-close/open
+  icons). The MB and Biur Halacha are panels on Orach Chaim (`page/pageData.mergePage`), so the
+  switch is only שו״ע / ערוה״ש there. The siman/seif pill is in the header, and the current
+  seif's notes and bookmark share one glass pill (`components/GlassPill`, as the DL `Header`
+  groups its actions) beside Appearance; notes open in the sheet
+  (`notes/components/NotesButton`). There is no seif sheet. Panels scroll on their own and
+  follow the seif at the reading line; a marker in the text scrolls its panel to the comment, a
+  comment washes its DH in the text. Kitzur and Aruch HaShulchan keep the reading column.
 - **Offline.** Native apps work fully offline: `pnpm pack:native`
   (`scripts/pack-native.mjs`) packs public/content into one SQLite file per
   sefer in `assets/content/*.db` (plus `common.db`), zlib-compressed JSON

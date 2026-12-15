@@ -25,14 +25,14 @@ export interface Focus {
 export const workName = (work: string) => (work === 'mb' ? 'משנה ברורה' : (worksById[work]?.he ?? work))
 export const workAbbr = (work: string) => (work === 'mb' ? 'מ״ב' : (worksById[work]?.abbr ?? work))
 
-/** Where a panel sits: its maximize and minimize arrows point the way it grows and shrinks. */
+/** Where a panel sits: it folds away to that edge, and opens again from it. */
 export type PanelPlace = 'right' | 'left' | 'bottom'
 export type PanelMode = 'normal' | 'max' | 'min'
 
-const ARROWS: Record<PanelPlace, { grow: IconName; shrink: IconName }> = {
-  right: { grow: 'chevrons-left', shrink: 'chevrons-right' },
-  left: { grow: 'chevrons-right', shrink: 'chevrons-left' },
-  bottom: { grow: 'chevron-up', shrink: 'chevron-down' },
+const FOLD: Record<PanelPlace, { close: IconName; open: IconName }> = {
+  right: { close: 'panel-right-close', open: 'panel-right-open' },
+  left: { close: 'panel-left-close', open: 'panel-left-open' },
+  bottom: { close: 'panel-bottom-close', open: 'panel-bottom-open' },
 }
 
 function PanelButton({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
@@ -188,7 +188,7 @@ export const PagePanel = React.memo(function PagePanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per tap
   }, [mine?.n, work])
 
-  const arrows = ARROWS[place]
+  const fold = FOLD[place]
   if (mode === 'min') {
     // Folded away: a strip with the work's name that opens it again.
     return (
@@ -200,7 +200,7 @@ export const PagePanel = React.memo(function PagePanel({
           padding="sm"
           minHeight={place === 'bottom' ? 44 : undefined}
         >
-          <Icon name={arrows.grow} size={16} color={SemanticColor.TextSecondary} />
+          <Icon name={fold.open} size={16} color={SemanticColor.TextSecondary} />
           {panel.works.map((w) => (
             <Text key={w} variant="label" bold color={workColor(w).text}>
               {workAbbr(w)}
@@ -230,11 +230,11 @@ export const PagePanel = React.memo(function PagePanel({
           )}
         </Stack>
         {mode === 'max' ? (
-          <PanelButton icon="shrink" label="Restore the panel" onPress={() => onMode('normal')} />
+          <PanelButton icon="minimize" label="Restore the panel" onPress={() => onMode('normal')} />
         ) : (
           <>
-            <PanelButton icon={arrows.grow} label="Maximize the panel" onPress={() => onMode('max')} />
-            <PanelButton icon={arrows.shrink} label="Minimize the panel" onPress={() => onMode('min')} />
+            <PanelButton icon="maximize" label="Maximize the panel" onPress={() => onMode('max')} />
+            <PanelButton icon={fold.close} label="Minimize the panel" onPress={() => onMode('min')} />
           </>
         )}
       </Stack>

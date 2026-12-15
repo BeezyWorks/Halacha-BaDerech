@@ -15,6 +15,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { type NativeScrollEvent, type NativeSyntheticEvent, useWindowDimensions } from 'react-native'
 
+import { GlassPill } from '@/components/GlassPill'
 import { simanHref } from '@/lib/navigation/hrefs'
 import { useHistoryStore } from '../../history/store/historyStore'
 import { UnitText } from '../../reader/components/UnitText'
@@ -28,6 +29,7 @@ import { useSheet } from '../../sheet/SheetRoot'
 import { workColor } from '../colors'
 import type { Comment } from '../content/types'
 import { BookmarkButton } from '../../bookmarks/components/BookmarkButton'
+import { NotesButton } from '../../notes/components/NotesButton'
 import { adjacentSiman } from '../coverage'
 import { useMarkedSeifim } from '../hooks/useSeifReaderEffects'
 import { type Focus, PagePanel, type PanelMode, type PanelPlace, workAbbr } from '../page/PagePanel'
@@ -300,6 +302,7 @@ function PageBody({
   const onPrevious =
     at > 0 ? () => scrollToSeif(seifim[at - 1]) : prevSiman ? () => router.replace(simanHref(sefer, prevSiman)) : undefined
 
+  const location = useMemo(() => ({ sefer: bundle.sefer, siman, seif: current }), [bundle.sefer, siman, current])
   const maxed = Object.entries(modes).find(([, m]) => m === 'max')?.[0]
   // A maximized panel folds its neighbours: the other column beside the text, or the band's other columns.
   const modeOf = (p: Panel, place: PanelPlace): PanelMode => {
@@ -356,7 +359,14 @@ function PageBody({
 
   return (
     <Stack grow height={0}>
-      {header(nav, <BookmarkButton location={{ sefer: bundle.sefer, siman, seif: current }} />)}
+      {header(
+        nav,
+        // The current seif's own actions, together in one glass pill beside Appearance.
+        <GlassPill>
+          <NotesButton glass location={location} />
+          <BookmarkButton glass location={location} />
+        </GlassPill>,
+      )}
       {hasEnglish || present.length ? (
         <Stack paddingHorizontal="lg" paddingBottom="sm">
           <ChipScroller rtl gap="xs">
