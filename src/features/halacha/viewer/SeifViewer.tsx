@@ -14,7 +14,6 @@ import { NotesButton } from '../../notes/components/NotesButton'
 import { SeifNoteBar } from '../../notes/components/SeifNoteBar'
 import { seifNoteOf, useNotesStore } from '../../notes/store/notesStore'
 import { ShareButton } from '../../share/ShareButton'
-import { BiurHalachaPanel } from '../components/BiurHalachaPanel'
 import { SeifPanel } from '../components/SeifPanel'
 import type { SimanBundle } from '../content/types'
 import { type SeifFocus, useSeifViewerStore } from './seifViewerStore'
@@ -23,9 +22,9 @@ import { type SeifFocus, useSeifViewerStore } from './seifViewerStore'
 const NOTE_BAR_ROOM = 96
 
 /**
- * One seif: its text pinned over its nosei keilim (the Biur Halacha, in the
- * Mishna Berura), and its note floating at the bottom when it has one or the
- * header's note button opened the editor (`current`: the page showing).
+ * One seif: its text pinned over its nosei keilim, and its note floating at
+ * the bottom when it has one or the header's note button opened the editor
+ * (`current`: the page showing).
  */
 function SeifPage({
   bundle,
@@ -51,11 +50,7 @@ function SeifPage({
     // The pager pages right to left; each page lays out as the reader does.
     <RtlScope rtl={false}>
       <Stack fill>
-        {bundle.sefer === 'mb' ? (
-          <BiurHalachaPanel bundle={bundle} seif={seif} sk={focus?.sk} bottomInset={inset} />
-        ) : (
-          <SeifPanel bundle={bundle} seif={seif} focus={focus?.keys} bottomInset={inset} />
-        )}
+        <SeifPanel bundle={bundle} seif={seif} focus={focus?.keys} bottomInset={inset} />
         <SeifNoteBar
           location={location}
           showAdd={false}

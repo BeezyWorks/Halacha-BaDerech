@@ -7,7 +7,7 @@ import { groupComments, worksWithComments } from '../../reader/engine/commentary
 import { useCommentaryStore } from '../../settings/store/commentaryStore'
 import { workColor, WORK_ORDER } from '../colors'
 import type { Comment, SimanBundle } from '../content/types'
-import { worksById } from '../data/catalog'
+import { workName } from '../data/catalog'
 import { useWorkSettings } from '../hooks/useWorkSettings'
 import { seifRuns } from '../runs'
 import { commentWords, seifWords } from '../words'
@@ -21,11 +21,10 @@ interface SeifPanelProps {
   bottomInset?: number
 }
 
-const nameOf = (work: string) => worksById[work]?.he ?? work
-
 /**
  * A seif of the Shulchan Aruch or Kitzur, a page of the seif viewer: the seif
- * pinned on top, then each enabled work's comments in catalog order. Tapping
+ * pinned on top, then each enabled work's comments (on Orach Chaim the Mishna
+ * Berura and Biur Halacha first). Tapping
  * a dibur hamaschil in the seif goes to every work on it, as on the tablet
  * page. The bookmark and the note are the viewer's.
  */
@@ -47,7 +46,7 @@ export function SeifPanel({ bundle, seif, focus, bottomInset }: SeifPanelProps) 
     () =>
       worksWithComments(bundle.commentary, seif, WORK_ORDER).map((id) => ({
         id,
-        name: nameOf(id),
+        name: workName(id),
         color: workColor(id),
         enabled: enabled.has(id),
       })),
@@ -63,7 +62,7 @@ export function SeifPanel({ bundle, seif, focus, bottomInset }: SeifPanelProps) 
     <CommentaryPanel
       initialFocus={focus}
       groups={groups}
-      nameOf={nameOf}
+      nameOf={workName}
       works={works}
       onToggleWork={onToggle}
       wordsFor={wordsFor}

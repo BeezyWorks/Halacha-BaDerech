@@ -17,21 +17,22 @@ import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native'
 import { simanHref } from '@/lib/navigation/hrefs'
 import { useHistoryStore } from '../../history/store/historyStore'
 import { groupComments } from '../../reader/engine/commentary'
+import { commentKey } from '../../reader/engine/segments'
 import type { CommentGroup } from '../../reader/engine/types'
 import { useScrollRegistry } from '../../reader/hooks/useScrollRegistry'
 import { useCommentaryStore } from '../../settings/store/commentaryStore'
 import { type ChelekWork, usePreferencesStore } from '../../settings/store/preferencesStore'
 import { useSheet } from '../../sheet/SheetRoot'
 import { WORK_ORDER, workColor } from '../colors'
-import type { Comment, SimanBundle, Unit } from '../content/types'
+import type { Comment, SimanBundle } from '../content/types'
 import { adjacentSiman } from '../coverage'
-import { worksById } from '../data/catalog'
+import { workAbbr } from '../data/catalog'
 import { useMarkedSeifim } from '../hooks/useSeifReaderEffects'
 import { useSeifSelection } from '../hooks/useSeifSelection'
-import { useSiman } from '../hooks/useSiman'
+import { useReaderSiman } from '../hooks/useSiman'
 import { useWorkSettings } from '../hooks/useWorkSettings'
 import { LayerChip } from '../reader/LayerChip'
-import { MbSeifBlock, SeifBlock } from '../reader/SeifBlocks'
+import { SeifBlock } from '../reader/SeifBlocks'
 import { SimanPicker } from '../reader/SimanPicker'
 import { SimanPill } from '../reader/SimanPill'
 import { ReaderMenu } from '../reader/ReaderMenu'
@@ -46,7 +47,6 @@ export const ENGLISH = 'english'
 /** How far below the top of the view a seif must start to count as the one being read. */
 const READING_LINE = 120
 
-const EMPTY_UNITS: Unit[] = []
 const NO_GROUPS: CommentGroup<Comment>[] = []
 
 /** One siman in one work: the header (back, work switch, appearance), its layers and title, its seifim, and the pill. */
@@ -59,7 +59,8 @@ export function ReaderScreen() {
   }>()
   const sefer = params.sefer
   const siman = Number(params.siman)
-  const loaded = useSiman(sefer, siman)
+  // On Orach Chaim the Mishna Berura is read as more nosei keilim of the Shulchan Aruch.
+  const loaded = useReaderSiman(sefer, siman)
   // While another work's text loads, keep showing the one on screen: switching works swaps the
   // text in place instead of blanking the page.
   const shown = useRef(loaded)
@@ -74,12 +75,21 @@ export function ReaderScreen() {
     if (work !== 'kitzur') setWorkFor(chelek, work)
   }, [chelek, work, setWorkFor])
 
+  // Arriving at the Mishna Berura (an old link, a bookmark): make sure its comments are shown.
+  useEffect(() => {
+    if (sefer !== 'mb') return
+    const s = useCommentaryStore.getState()
+    const on = s.enabledWorks.oc
+    if (on && !on.includes('mb')) s.toggleWork('oc', 'mb')
+  }, [sefer])
+
   const back = useCallback(
     () => (router.canGoBack() ? router.back() : router.replace('/')),
     [router],
   )
 
-  const works = worksOf(chelek)
+  // The Mishna Berura is among the nosei keilim, so the switch is between the Shulchan Aruch and the Aruch HaShulchan.
+  const works = useMemo(() => worksOf(chelek).filter((w) => w !== 'mb'), [chelek])
   const available = useMemo(() => new Set(worksWithSiman(chelek, siman)), [chelek, siman])
 
   return (
@@ -91,22 +101,11 @@ export function ReaderScreen() {
             <WorkSwitch
               works={works}
               available={available}
-              value={work}
+              value={work === 'mb' ? 'sa' : work}
               onChange={(w: ChelekWork) => {
                 setWorkFor(chelek, w)
-                // The same page in another work: change the route's params rather than navigate, and
-                // keep the seif where the two works share the Shulchan Aruch's seifim (שו״ע and מ״ב).
-                const last = useHistoryStore.getState().lastLocation
-                const sameSeifim = w !== 'ahs' && work !== 'ahs'
-                const seif =
-                  sameSeifim && last?.sefer === sefer && last.siman === siman
-                    ? last.seif
-                    : undefined
-                router.setParams({
-                  sefer: seferFor(chelek, w),
-                  seif: seif ? String(seif) : undefined,
-                  sk: undefined,
-                })
+                // The same siman in another work: change the route's params rather than navigate.
+                router.setParams({ sefer: seferFor(chelek, w), seif: undefined, sk: undefined })
               }}
             />
           ) : (
@@ -120,6 +119,7 @@ export function ReaderScreen() {
       {state.status === 'ready' ? (
         <SimanBody
           key={`${state.bundle.sefer}/${state.bundle.siman}`}
+          sefer={sefer}
           bundle={state.bundle}
           initialSeif={Number(params.seif) || undefined}
           initialSk={Number(params.sk) || undefined}
@@ -138,10 +138,13 @@ export function ReaderScreen() {
 }
 
 function SimanBody({
+  sefer: routeSefer,
   bundle,
   initialSeif,
   initialSk,
 }: {
+  /** The route's sefer (`mb` when opened as the Mishna Berura): where history and the siman picker go. */
+  sefer: string
   bundle: SimanBundle
   initialSeif?: number
   initialSk?: number
@@ -149,7 +152,6 @@ function SimanBody({
   const { sefer, siman } = bundle
   const router = useRouter()
   const sheet = useSheet()
-  const isMb = sefer === 'mb'
   const { scrollRef, register, scrollToKeys, positionOf } = useScrollRegistry()
   const { enabled, comments } = useWorkSettings(bundle)
   const toggleWork = useCommentaryStore((s) => s.toggleWork)
@@ -157,8 +159,7 @@ function SimanBody({
   const setLastLocation = useHistoryStore((s) => s.setLastLocation)
   const marked = useMarkedSeifim(bundle)
 
-  // The units the pill steps through: the Mishna Berura is read by Orach Chaim's seifim.
-  const units = isMb ? (bundle.base ?? EMPTY_UNITS) : bundle.seifim
+  const units = bundle.seifim
   const seifim = useMemo(() => units.map((u) => u.n), [units])
   const english = enabled.has(ENGLISH)
   const hasEnglish = useMemo(() => bundle.seifim.some((u) => u.en), [bundle.seifim])
@@ -173,20 +174,13 @@ function SimanBody({
       map.set(n, groupComments(bundle.commentary, n, WORK_ORDER, enabled, workColor))
     return map
   }, [bundle.commentary, seifim, enabled])
-  const bySeif = useMemo(() => {
-    const map = new Map<number, Unit[]>()
-    if (isMb)
-      for (const sk of bundle.seifim)
-        map.set(sk.saSeif ?? 0, [...(map.get(sk.saSeif ?? 0) ?? []), sk])
-    return map
-  }, [bundle.seifim, isMb])
 
   const [current, setCurrent] = useState(initialSeif ?? seifim[0] ?? 1)
   const [gridOpen, setGridOpen] = useState(false)
 
   useEffect(() => {
-    setLastLocation({ sefer, siman, seif: current })
-  }, [sefer, siman, current, setLastLocation])
+    setLastLocation({ sefer: routeSefer, siman, seif: current })
+  }, [routeSefer, siman, current, setLastLocation])
 
   const scrollToSeif = useCallback(
     (n: number) => {
@@ -198,16 +192,15 @@ function SimanBody({
   // Closing the seif viewer leaves the reader at the seif it was paged to.
   const { selected, open } = useSeifSelection(bundle, seifim, scrollToSeif)
 
-  // ?seif= / ?sk=: once laid out, scroll there (retrying while layout settles).
+  // ?seif= / ?sk= (a seif katan of the MB, opened in the seif viewer): once laid out, scroll there
+  // (retrying while layout settles).
   useEffect(() => {
-    const skSeif = initialSk ? bundle.seifim.find((u) => u.n === initialSk)?.saSeif : undefined
-    const keys = skSeif
-      ? ['body', `seif:${skSeif}`, `sk:${initialSk}`]
-      : initialSeif && initialSeif > 1
-        ? ['body', `seif:${initialSeif}`]
-        : undefined
-    if (!keys) return
-    if (skSeif) setCurrent(skSeif)
+    const sk = initialSk ? bundle.commentary.mb?.find((c) => c.sk === initialSk) : undefined
+    const seif = sk?.seif ?? initialSeif
+    if (!seif || (seif <= 1 && !sk)) return
+    const keys = ['body', `seif:${seif}`]
+    setCurrent(seif)
+    if (sk) open({ seif, keys: [commentKey('mb', sk.seif, sk.sk)] })
     // Retry until the seif is laid out, then once more as the text above it settles.
     let tries = 0
     let settled = false
@@ -245,39 +238,35 @@ function SimanBody({
   const goSiman = useCallback(
     (n: number) => {
       sheet.dismiss()
-      router.replace(simanHref(sefer, n))
+      router.replace(simanHref(routeSefer, n))
     },
-    [router, sefer, sheet],
+    [router, routeSefer, sheet],
   )
   const pickSiman = useCallback(() => {
     setGridOpen(false)
     sheet.show({
-      title: seferName(sefer),
-      content: <SimanPicker sefer={sefer} siman={siman} onPick={goSiman} />,
+      title: seferName(routeSefer),
+      content: <SimanPicker sefer={routeSefer} siman={siman} onPick={goSiman} />,
     })
-  }, [sheet, sefer, siman, goSiman])
+  }, [sheet, routeSefer, siman, goSiman])
 
   const index = seifim.indexOf(current)
-  const prevSiman = adjacentSiman(sefer, siman, -1)
-  const nextSiman = adjacentSiman(sefer, siman, 1)
+  const prevSiman = adjacentSiman(routeSefer, siman, -1)
+  const nextSiman = adjacentSiman(routeSefer, siman, 1)
   const onNext =
     index >= 0 && index < seifim.length - 1
       ? () => scrollToSeif(seifim[index + 1])
       : nextSiman
-        ? () => router.replace(simanHref(sefer, nextSiman))
+        ? () => router.replace(simanHref(routeSefer, nextSiman))
         : undefined
   const onPrevious =
     index > 0
       ? () => scrollToSeif(seifim[index - 1])
       : prevSiman
-        ? () => router.replace(simanHref(sefer, prevSiman))
+        ? () => router.replace(simanHref(routeSefer, prevSiman))
         : undefined
 
   const onOpenSeif = useCallback((n: number, keys?: string[]) => open({ seif: n, keys }), [open])
-  const onPressSk = useCallback(
-    (n: number, sk: number) => scrollToKeys(['body', `seif:${n}`, `sk:${sk}`]),
-    [scrollToKeys],
-  )
 
   return (
     // height 0 + grow: fill what the header leaves, so the pill sits at the bottom of the screen.
@@ -301,7 +290,7 @@ function SimanBody({
             {layerWorks.map((w) => (
               <LayerChip
                 key={w}
-                label={worksById[w]?.abbr ?? w}
+                label={workAbbr(w)}
                 color={workColor(w)}
                 selected={enabled.has(w)}
                 onPress={() => toggleWork(sefer, w)}
@@ -340,15 +329,7 @@ function SimanBody({
               typography,
               register,
             }
-            return isMb ? (
-              <MbSeifBlock
-                key={u.n}
-                base={u}
-                seifimKatanim={bySeif.get(u.n) ?? EMPTY_UNITS}
-                onPressSk={onPressSk}
-                {...blockProps}
-              />
-            ) : (
+            return (
               <SeifBlock key={u.n} unit={u} enabled={enabled} comments={comments} {...blockProps} />
             )
           })}

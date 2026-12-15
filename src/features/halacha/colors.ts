@@ -22,5 +22,12 @@ export const workStyle = (work: string): WorkStyle => ({
   order: Math.max(ORDER.indexOf(work), 0),
 })
 
-/** Catalog position of each work, for ordering groups. */
-export const WORK_ORDER: readonly string[] = ORDER
+/**
+ * The order the reader lists works in: the Mishna Berura and Biur Halacha (on
+ * Orach Chaim, nosei keilim like the rest) first, then the catalog's order.
+ */
+export const WORK_ORDER: readonly string[] = [
+  'mb',
+  'biurHalacha',
+  ...ORDER.filter((w) => w !== 'biurHalacha'),
+]

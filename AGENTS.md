@@ -28,8 +28,8 @@ same conventions.
   `/[sefer]/hilchos/[index]`, `/[sefer]/[siman]?seif=&sk=` the reader,
   `/search` (fades in over Home), `/appearance` (slides up), `/saved`,
   `/settings`. Not native full-screen modals: those got no top safe-area
-  inset. The reader's work switch changes the route's params in place
-  (keeping the seif between שו״ע and מ״ב) instead of navigating.
+  inset. The reader's work switch (שו״ע / ערוה״ש) changes the route's params
+  in place instead of navigating.
   Old tab URLs (`/shulchan-aruch/...`, `/mishna-berura/...`) redirect.
 - **No nested pressables.** RN Web renders `Pressable` as `<button>`;
   `<button>` inside `<button>` is invalid. Make the open-target and any
@@ -40,7 +40,11 @@ same conventions.
 - **Shulchan Aruch**: four chelakim — Orach Chaim (`oc`), Yoreh Deah
   (`yd`), Even HaEzer (`eh`), Choshen Mishpat (`cm`) — with its nosei
   keilim (commentaries).
-- **Mishna Berura** (`mb`): its own sefer, on Orach Chaim, with Biur Halacha.
+- **Mishna Berura** (`mb`): its own sefer in the content, on Orach Chaim, with
+  Biur Halacha. The reader shows it as two more nosei keilim of Orach Chaim
+  (`mergePage`; phone: `hooks/useSiman.useReaderSiman`, tablet: `usePage`), not
+  a work of its own; `/mb/<siman>` still opens (as Orach Chaim, `?sk=` opening
+  that seif katan), so old links, history and bookmarks keep working.
 - **Kitzur Shulchan Aruch** (`kitzur`).
 - Planned: **Tur** and **Aruch HaShulchan**. Super-commentaries (on Rashi
   etc.) were skipped.
@@ -90,8 +94,7 @@ same conventions.
   8, 125 and 153 (sk skipped/out of order; the bundle sorts by sk).
 - **Mishna Berura coverage.** Every siman has MB text, and Biur Halacha is
   fetched for every siman, so the catalog has no MB `coverage` (the list shows
-  no gap note). A siman with only Biur Halacha (none now) would have empty
-  `seifim` and render the Orach Chaim seifim under a notice.
+  no gap note).
   Sha'ar HaTziyun is on neither Sefaria nor Wikisource in usable form.
 - Navigation is **sefer → siman → seif**. On phones a seif's nosei keilim are
   read in the **seif viewer** (`halacha/viewer/`), in the root `SheetRoot`
@@ -101,8 +104,8 @@ same conventions.
   bookmark in a `GlassPill` as on the tablet page,
   a `ViewPager` of pages, `seifViewerStore` shared by header and pages since the
   header is captured when shown). A page is the seif pinned in a `SplitPane`
-  over its nosei keilim (`SeifPanel`; the Biur Halacha, `BiurHalachaPanel`, in the
-  Mishna Berura), with the seif's note in a floating DL `NoteBar`
+  over its nosei keilim (`SeifPanel`; on Orach Chaim the MB and Biur Halacha
+  first, `colors.WORK_ORDER`), with the seif's note in a floating DL `NoteBar`
   (`notes/SeifNoteBar`, one note per seif: `setSeifNote`), shown when the seif has a
   note or the header's note button opened its editor (`noteOpen`; no "Add a note…"
   row). `KeyboardAvoider` keeps the editor above the keyboard (on web too). Tapping a dibur
@@ -177,7 +180,7 @@ submodule `packages/dictionary`, BeezyWorks/dictionary; Mikros BaDerech and the 
 A small card shows the gloss, and "More" opens the full entry. Both open in `SheetRoot`'s overlay, over
 the seif viewer if one is open. `features/dictionary/DictionaryRoot` wraps the app and its sheets
 (`SheetRoot Wrapper`). The reader engine's `Words` splits text into long-pressable spans by the
-package's token rule; `UnitText`, `CommentaryPanel` (`wordsFor`), `MishnaBeruraSeifKatan` and
+package's token rule; `UnitText`, `CommentaryPanel` (`wordsFor`) and
 `PagePanel` take a `WordsTarget` from `halacha/words.ts`: a scope unique per rendered copy, a
 Sefaria ref (must be a real title, or Sefaria returns nothing) and a Hebrew label. **Online only**:
 the texts are unpointed and the shared lexicon is keyed by pointed forms, so lookups go to

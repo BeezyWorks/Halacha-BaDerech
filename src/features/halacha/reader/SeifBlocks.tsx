@@ -3,10 +3,9 @@ import React, { useMemo } from 'react'
 
 import { UnitText } from '../../reader/components/UnitText'
 import type { CommentGroup } from '../../reader/engine/types'
-import { MishnaBeruraSeifKatan } from '../components/MishnaBeruraSeifKatan'
 import type { Comment, Unit } from '../content/types'
-import { mbBaseRuns, seifRuns, withoutNikud } from '../runs'
-import { mbWords, seifWords } from '../words'
+import { seifRuns, withoutNikud } from '../runs'
+import { seifWords } from '../words'
 import { EnglishText } from './EnglishText'
 import { Marginalia } from './Marginalia'
 import type { Typography } from './useTypography'
@@ -96,57 +95,6 @@ export const SeifBlock = React.memo(function SeifBlock({
       />
       {english && unit.en ? <EnglishText text={unit.en} rule={ENGLISH_RULE} /> : null}
       <Marginalia groups={groups} onOpen={() => onOpenSeif(unit.n)} />
-    </SeifFrame>
-  )
-})
-
-/**
- * A seif of Orach Chaim in the Mishna Berura: the seif itself, quiet, with the
- * words the MB explains highlighted (tap one to reach its seif katan), then the
- * seifim katanim as the main text, then the Biur Halacha on the seif.
- */
-export const MbSeifBlock = React.memo(function MbSeifBlock({
-  sefer,
-  siman,
-  base,
-  seifimKatanim,
-  groups,
-  onOpenSeif,
-  onPressSk,
-  english,
-  marked,
-  selected,
-  typography,
-  register,
-}: BlockProps & {
-  base: Unit
-  seifimKatanim: Unit[]
-  onPressSk: (seif: number, sk: number) => void
-}) {
-  const runs = useMemo(() => mbBaseRuns(base, seifimKatanim), [base, seifimKatanim])
-  return (
-    <SeifFrame n={base.n} selected={selected} register={register}>
-      <UnitText
-        muted={seifimKatanim.length > 0}
-        runs={runs}
-        label={`${marked ? '• ' : ''}${formatGematriya(base.n)}`}
-        hagahInRashi={typography.rashi}
-        hagahTypeface={typography.commentaryTypeface}
-        onPressLabel={() => onOpenSeif(base.n)}
-        onPressSpan={(span) => onPressSk(base.n, span.sk)}
-        words={seifWords('reader', 'oc', siman, base.n)}
-      />
-      {seifimKatanim.map((sk) => (
-        <Stack key={sk.n} gap="xs" onLayout={(e) => register(`sk:${sk.n}`, e.nativeEvent.layout.y)}>
-          <MishnaBeruraSeifKatan
-            unit={sk}
-            label={sk.n ? formatGematriya(sk.n) : ''}
-            words={mbWords(`reader:${base.n}`, siman, sk.n)}
-          />
-          {english && sk.en ? <EnglishText text={sk.en} rule={ENGLISH_RULE} /> : null}
-        </Stack>
-      ))}
-      <Marginalia groups={groups} onOpen={() => onOpenSeif(base.n)} />
     </SeifFrame>
   )
 })

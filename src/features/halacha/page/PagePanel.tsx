@@ -15,9 +15,9 @@ import { commentKey } from '../../reader/engine/segments'
 import { useScrollRegistry } from '../../reader/hooks/useScrollRegistry'
 import { workColor } from '../colors'
 import type { Comment } from '../content/types'
-import { worksById } from '../data/catalog'
+import { workAbbr, workName } from '../data/catalog'
 import type { Typography } from '../reader/useTypography'
-import { commentWords, mbWords } from '../words'
+import { commentWords } from '../words'
 import type { Panel } from './panels'
 
 /**
@@ -30,10 +30,6 @@ export interface Focus {
   from: 'text' | 'panel'
   n: number
 }
-
-export const workName = (work: string) =>
-  work === 'mb' ? 'משנה ברורה' : (worksById[work]?.he ?? work)
-export const workAbbr = (work: string) => (work === 'mb' ? 'מ״ב' : (worksById[work]?.abbr ?? work))
 
 /** Where a panel sits: it folds away to that edge, and opens again from it. */
 export type PanelPlace = 'right' | 'left' | 'bottom'
@@ -107,8 +103,7 @@ const PanelComment = React.memo(function PanelComment({
     typeface: typography.rashi ? undefined : typography.commentaryTypeface,
   }
   const dh: WordStyle = { ...text, rashiScript: undefined, typeface: undefined, bold: true }
-  const words =
-    work === 'mb' ? mbWords('page', siman, c.sk) : commentWords('page', sefer, siman, work, c)
+  const words = commentWords('page', sefer, siman, work, c)
   const press = () => onPress(work, c)
   return (
     <Stack

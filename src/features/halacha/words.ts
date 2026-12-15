@@ -36,7 +36,7 @@ export function mbWords(scope: string, siman: number, sk: number): WordsTarget {
   }
 }
 
-/** A comment of one of the nosei keilim on a sefer. */
+/** A comment of one of the nosei keilim on a sefer (the Mishna Berura's seifim katanim among them). */
 export function commentWords(
   scope: string,
   sefer: string,
@@ -44,6 +44,7 @@ export function commentWords(
   work: string,
   c: Pick<Comment, 'seif' | 'sk' | 'label'>,
 ): WordsTarget {
+  if (work === 'mb') return mbWords(scope, siman, c.sk)
   const w = worksById[work]
   const title = w?.parts[sefer]?.title
   return {

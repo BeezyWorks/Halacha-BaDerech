@@ -5,7 +5,7 @@ import { zustandStorage } from '@/lib/storage/zustandStorage'
 
 /** The nosei keilim shown by default, per sefer (the ones printed around the text in the classic editions). */
 export const DEFAULT_ENABLED_WORKS: Record<string, readonly string[]> = {
-  // The MB and Biur Halacha: their own sefer on a phone, panels beside the Shulchan Aruch on a tablet.
+  // The MB and Biur Halacha are nosei keilim of Orach Chaim in the reader (phone and tablet).
   oc: [
     'magenAvraham',
     'tureiZahav',

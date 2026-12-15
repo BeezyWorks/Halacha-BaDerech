@@ -94,3 +94,10 @@ export interface SourceVersion {
   note?: string
 }
 export type Sources = Record<string, Record<string, { title: string; versions: SourceVersion[] }>>
+
+/** A work's Hebrew name; the Mishna Berura, read as one of Orach Chaim's nosei keilim, is not a catalog work. */
+export const workName = (work: string) =>
+  work === 'mb' ? 'משנה ברורה' : (worksById[work]?.he ?? work)
+
+/** A work's abbreviation ("ט״ז"), the Mishna Berura's included. */
+export const workAbbr = (work: string) => (work === 'mb' ? 'מ״ב' : (worksById[work]?.abbr ?? work))

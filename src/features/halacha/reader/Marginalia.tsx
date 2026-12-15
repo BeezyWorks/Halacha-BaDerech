@@ -3,9 +3,7 @@ import React from 'react'
 
 import type { CommentGroup } from '../../reader/engine/types'
 import type { Comment } from '../content/types'
-import { worksById } from '../data/catalog'
-
-const abbr = (work: string) => worksById[work]?.abbr ?? work
+import { workAbbr as abbr } from '../data/catalog'
 
 /** "ט״ז 2 · מ״א 1": which nosei keilim speak on the seif, each in its color, and how often. */
 function Summary({ groups }: { groups: CommentGroup<Comment>[] }) {
