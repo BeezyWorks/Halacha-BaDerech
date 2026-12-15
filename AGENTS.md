@@ -117,14 +117,17 @@ same conventions.
   siman picker. Appearance settings live in `preferencesStore` (v2: theme as in
   Siddur, Hebrew/commentary/English type, display toggles).
 - **Tablet page** (`screens/ReaderRoute` → `PageReaderScreen`, `halacha/page/`): at >= 700pt
-  a Shulchan Aruch siman opens as a page: the text in the middle, the enabled nosei keilim in
-  panels, each work in a fixed home per chelek (`page/panels.ts`: flanks beside the text at
-  >= 1000pt, a band of up to 3 columns below; a closed panel's room goes to the others). The
-  MB and Biur Halacha are panels on Orach Chaim (`page/pageData.mergePage` adds the MB bundle's
-  anchors and seifim katanim as comments), so the switch is only שו״ע / ערוה״ש there. Panels
-  scroll on their own and follow the seif at the reading line; a marker in the text scrolls its
-  panel to the comment, a comment washes its DH in the text. Kitzur and Aruch HaShulchan keep
-  the reading column.
+  a Shulchan Aruch siman opens as a page: the text in the middle, each enabled mefaresh in its
+  own panel. `page/panels.ts` fills slots by a fixed priority per chelek (OC: ט״ז, מג״א, מ״ב,
+  ביה״ל, באה״ט, שע״ת, …; YD: ש״ך, ט״ז, …): the right column, the left column (both only at
+  >= 1000pt), then the band below in one, two and three columns; past that the last column
+  takes the rest as tabs. Panels maximize (a column to half the width, a band column to 70% of
+  the height, folding its neighbours) and minimize to a strip. The MB and Biur Halacha are
+  panels on Orach Chaim (`page/pageData.mergePage`), so the switch is only שו״ע / ערוה״ש there.
+  The siman/seif pill and a bookmark for the current seif are in the header; there is no seif
+  sheet. Panels scroll on their own and follow the seif at the reading line; a marker in the
+  text scrolls its panel to the comment, a comment washes its DH in the text. Kitzur and Aruch
+  HaShulchan keep the reading column.
 - **Offline.** Native apps work fully offline: `pnpm pack:native`
   (`scripts/pack-native.mjs`) packs public/content into one SQLite file per
   sefer in `assets/content/*.db` (plus `common.db`), zlib-compressed JSON

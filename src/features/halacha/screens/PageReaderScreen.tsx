@@ -27,18 +27,17 @@ import { type ChelekWork, usePreferencesStore } from '../../settings/store/prefe
 import { useSheet } from '../../sheet/SheetRoot'
 import { workColor } from '../colors'
 import type { Comment } from '../content/types'
+import { BookmarkButton } from '../../bookmarks/components/BookmarkButton'
 import { adjacentSiman } from '../coverage'
-import { worksById } from '../data/catalog'
 import { useMarkedSeifim } from '../hooks/useSeifReaderEffects'
-import { useSeifSelection } from '../hooks/useSeifSelection'
-import { type Focus, PagePanel } from '../page/PagePanel'
+import { type Focus, PagePanel, type PanelMode, type PanelPlace, workAbbr } from '../page/PagePanel'
 import type { PageData } from '../page/pageData'
 import { type Panel, panelsFor, workOrder } from '../page/panels'
 import { usePage } from '../page/usePage'
 import { EnglishText } from '../reader/EnglishText'
 import { LayerChip } from '../reader/LayerChip'
 import { SimanPicker } from '../reader/SimanPicker'
-import { SimanPill } from '../reader/SimanPill'
+import { SeifGrid, SimanPill } from '../reader/SimanPill'
 import { WorkSwitch } from '../reader/WorkSwitch'
 import { useTypography } from '../reader/useTypography'
 import { seifRuns, withoutNikud } from '../runs'
@@ -89,47 +88,60 @@ export function PageReaderScreen() {
   const works = useMemo(() => worksOf(chelek).filter((w) => w !== 'mb'), [chelek])
   const available = useMemo(() => new Set(worksWithSiman(chelek, siman)), [chelek, siman])
 
-  return (
-    <Screen width="full">
-      <Stack direction="row" align="center" gap="sm" paddingHorizontal="lg" paddingVertical="sm">
+  const header = (nav?: React.ReactNode, actions?: React.ReactNode) => (
+    <Stack direction="row" align="center" gap="sm" paddingHorizontal="lg" paddingVertical="sm">
+      <Stack grow width={0} direction="row" align="center" gap="sm">
         <GlassBackButton inline accessibilityLabel="Back" onPress={back} />
-        <Stack grow width={0} align="center">
-          {works.length > 1 ? (
-            <WorkSwitch
-              works={works}
-              available={available}
-              value="sa"
-              onChange={(w: ChelekWork) => {
-                setWorkFor(chelek, w)
-                router.setParams({ sefer: seferFor(chelek, w), seif: undefined, sk: undefined })
-              }}
-            />
-          ) : (
-            <Text variant="headline" numberOfLines={1}>
-              {seferName(chelek)}
-            </Text>
-          )}
-        </Stack>
+        {works.length > 1 ? (
+          <WorkSwitch
+            works={works}
+            available={available}
+            value="sa"
+            onChange={(w: ChelekWork) => {
+              setWorkFor(chelek, w)
+              router.setParams({ sefer: seferFor(chelek, w), seif: undefined, sk: undefined })
+            }}
+          />
+        ) : (
+          <Text variant="headline" numberOfLines={1}>
+            {seferName(chelek)}
+          </Text>
+        )}
+      </Stack>
+      {nav}
+      <Stack grow width={0} direction="row" align="center" justify="end" gap="sm">
+        {actions}
         <GlassIconButton inline name="text-size" accessibilityLabel="Appearance" onPress={() => router.push('/appearance')} />
       </Stack>
+    </Stack>
+  )
+
+  return (
+    <Screen width="full">
       {state.status === 'ready' ? (
         <PageBody
           key={`${chelek}/${siman}`}
           sefer={sefer}
           chelek={chelek}
           page={state.page}
+          header={header}
           initialSeif={Number(params.seif) || undefined}
           initialSk={Number(params.sk) || undefined}
         />
-      ) : state.status === 'missing' ? (
-        <EmptyState
-          icon="book-text"
-          title="Not available"
-          subtitle={`${seferName(chelek)} has no openly licensed text for this siman.`}
-          actionLabel="Back"
-          onAction={back}
-        />
-      ) : null}
+      ) : (
+        <>
+          {header()}
+          {state.status === 'missing' ? (
+            <EmptyState
+              icon="book-text"
+              title="Not available"
+              subtitle={`${seferName(chelek)} has no openly licensed text for this siman.`}
+              actionLabel="Back"
+              onAction={back}
+            />
+          ) : null}
+        </>
+      )}
     </Screen>
   )
 }
@@ -138,6 +150,7 @@ function PageBody({
   sefer,
   chelek,
   page,
+  header,
   initialSeif,
   initialSk,
 }: {
@@ -145,6 +158,8 @@ function PageBody({
   sefer: string
   chelek: string
   page: PageData
+  /** The screen's header, with this page's siman/seif pill and actions in it. */
+  header: (nav?: React.ReactNode, actions?: React.ReactNode) => React.ReactNode
   initialSeif?: number
   initialSk?: number
 }) {
@@ -158,7 +173,6 @@ function PageBody({
   const enabledList = useEnabledWorks(chelek)
   const setLastLocation = useHistoryStore((s) => s.setLastLocation)
   const marked = useMarkedSeifim(bundle)
-  const { selected, open } = useSeifSelection(bundle)
   const { scrollRef, register, scrollToKeys, positionOf } = useScrollRegistry()
 
   const index = useMemo(() => indexComments<Comment>(comments), [comments])
@@ -181,6 +195,18 @@ function PageBody({
   const [focus, setFocus] = useState<Focus>()
   const [gridOpen, setGridOpen] = useState(false)
   const taps = useRef(0)
+  // Panels maximized or minimized (one maximized at a time); the rest are normal.
+  const [modes, setModes] = useState<Record<string, PanelMode>>({})
+  const setMode = useCallback(
+    (id: string, mode: PanelMode) =>
+      setModes((m) => {
+        const next: Record<string, PanelMode> = {}
+        for (const [k, v] of Object.entries(m)) if (v !== 'max' || mode !== 'max') next[k] = v
+        next[id] = mode
+        return next
+      }),
+    [],
+  )
 
   useEffect(() => {
     setLastLocation({ sefer, siman, seif: current })
@@ -227,6 +253,7 @@ function PageBody({
 
   const scrollToSeif = useCallback(
     (n: number) => {
+      setGridOpen(false)
       setCurrent(n)
       scrollToKeys(['body', `seif:${n}`])
     },
@@ -272,8 +299,17 @@ function PageBody({
   const onPrevious =
     at > 0 ? () => scrollToSeif(seifim[at - 1]) : prevSiman ? () => router.replace(simanHref(sefer, prevSiman)) : undefined
 
-  const panel = (p: Panel) => (
+  const maxed = Object.entries(modes).find(([, m]) => m === 'max')?.[0]
+  // A maximized panel folds its neighbours: the other column beside the text, or the band's other columns.
+  const modeOf = (p: Panel, place: PanelPlace): PanelMode => {
+    const own = modes[p.id] ?? 'normal'
+    if (own === 'max' || !maxed) return own
+    const maxedInBand = maxed.startsWith('bottom')
+    return (place === 'bottom') === maxedInBand ? 'min' : own
+  }
+  const panel = (p: Panel, place: PanelPlace) => (
     <PagePanel
+      key={p.id}
       sefer={bundle.sefer}
       siman={siman}
       panel={p}
@@ -282,12 +318,44 @@ function PageBody({
       focus={focus}
       onPressComment={onPressComment}
       typography={typography}
+      place={place}
+      mode={modeOf(p, place)}
+      onMode={(m) => setMode(p.id, m)}
     />
   )
+  const flank = (p: Panel | undefined, place: PanelPlace) => {
+    if (!p) return null
+    const mode = modeOf(p, place)
+    return (
+      <Stack width={mode === 'min' ? undefined : mode === 'max' ? '50%' : '24%'} background={SemanticColor.SurfaceCard}>
+        {panel(p, place)}
+      </Stack>
+    )
+  }
+  const band = layout.bottom.map((p) => ({ p, mode: modeOf(p, 'bottom') }))
+  const bandOpen = band.some((b) => b.mode !== 'min')
+  const bandMax = band.some((b) => b.mode === 'max')
   const alone = !layout.right && !layout.left
+
+  const nav = (
+    <SimanPill
+      siman={siman}
+      seif={current}
+      seifim={seifim}
+      marked={marked}
+      gridOpen={gridOpen}
+      gridElsewhere
+      onToggleGrid={() => setGridOpen((o) => !o)}
+      onPickSiman={pickSiman}
+      onSeif={scrollToSeif}
+      onPrevious={onPrevious}
+      onNext={onNext}
+    />
+  )
 
   return (
     <Stack grow height={0}>
+      {header(nav, <BookmarkButton location={{ sefer: bundle.sefer, siman, seif: current }} />)}
       {hasEnglish || present.length ? (
         <Stack paddingHorizontal="lg" paddingBottom="sm">
           <ChipScroller rtl gap="xs">
@@ -297,7 +365,7 @@ function PageBody({
             {present.map((w) => (
               <LayerChip
                 key={w}
-                label={w === 'mb' ? 'מ״ב' : (worksById[w]?.abbr ?? w)}
+                label={workAbbr(w)}
                 color={workColor(w)}
                 selected={on.has(w)}
                 onPress={() => toggleWork(chelek, w)}
@@ -309,11 +377,7 @@ function PageBody({
       {/* Hairlines between the panels: the gap shows the border color behind them. */}
       <Stack grow height={0} gap={1} background={SemanticColor.BorderDefault}>
         <Stack grow height={0} direction="rowReverse" gap={1}>
-          {layout.right ? (
-            <Stack width="24%" background={SemanticColor.SurfaceCard}>
-              {panel(layout.right)}
-            </Stack>
-          ) : null}
+          {flank(layout.right, 'right')}
           <Stack grow width={0} background={SemanticColor.SurfaceBackground}>
             <ScrollStack scrollRef={scrollRef} padding="lg" gap="md" onScroll={onScroll} scrollEventThrottle={64}>
               <Stack gap="md" maxWidth={alone ? 820 : undefined} alignSelf={alone ? 'center' : undefined}>
@@ -340,48 +404,35 @@ function PageBody({
                       index={index}
                       english={english}
                       marked={marked.has(u.n)}
-                      selected={selected === u.n}
                       activeKey={focus?.seif === u.n ? focus.key : undefined}
-                      onOpenSeif={open}
+                      onPressLabel={scrollToSeif}
                       onPressSpan={onPressSpan}
                       register={register}
                     />
                   ))}
                 </Stack>
-                <Stack height={120} />
+                <Stack height={240} />
               </Stack>
             </ScrollStack>
-            <Stack position="absolute" bottom="lg" left="none" right="none" align="center">
-              <SimanPill
-                siman={siman}
-                seif={current}
-                seifim={seifim}
-                marked={marked}
-                gridOpen={gridOpen}
-                onToggleGrid={() => setGridOpen((o) => !o)}
-                onPickSiman={pickSiman}
-                onSeif={(n) => {
-                  setGridOpen(false)
-                  scrollToSeif(n)
-                }}
-                onPrevious={onPrevious}
-                onNext={onNext}
-              />
-            </Stack>
           </Stack>
-          {layout.left ? (
-            <Stack width="24%" background={SemanticColor.SurfaceCard}>
-              {panel(layout.left)}
-            </Stack>
-          ) : null}
+          {flank(layout.left, 'left')}
         </Stack>
-        {layout.bottom.length ? (
-          <Stack height={bandHeight} direction="rowReverse" gap={1}>
-            {layout.bottom.map((p) => (
-              <Stack key={p.id} grow width={0} background={SemanticColor.SurfaceCard}>
-                {panel(p)}
+        {band.length ? (
+          <Stack
+            height={bandMax ? Math.round(height * 0.7) : bandOpen ? bandHeight : undefined}
+            direction="rowReverse"
+            gap={1}
+          >
+            {band.map(({ p, mode }) => (
+              <Stack key={p.id} grow={mode !== 'min'} width={mode === 'min' ? undefined : 0} background={SemanticColor.SurfaceCard}>
+                {panel(p, 'bottom')}
               </Stack>
             ))}
+          </Stack>
+        ) : null}
+        {gridOpen ? (
+          <Stack position="absolute" top="sm" left="none" right="none" align="center" zIndex={10} paddingHorizontal="md">
+            <SeifGrid siman={siman} seif={current} seifim={seifim} marked={marked} onSeif={scrollToSeif} />
           </Stack>
         ) : null}
       </Stack>
@@ -389,7 +440,7 @@ function PageBody({
   )
 }
 
-/** One seif in the middle of the page: its letter (its sheet), its text with every shown work's markers. */
+/** One seif in the middle of the page: its letter (scrolls it to the top), its text with every shown work's markers. */
 const PageSeif = React.memo(function PageSeif({
   sefer,
   siman,
@@ -398,9 +449,8 @@ const PageSeif = React.memo(function PageSeif({
   index,
   english,
   marked,
-  selected,
   activeKey,
-  onOpenSeif,
+  onPressLabel,
   onPressSpan,
   register,
 }: {
@@ -411,9 +461,8 @@ const PageSeif = React.memo(function PageSeif({
   index: ReadonlyMap<string, Comment>
   english: boolean
   marked: boolean
-  selected: boolean
   activeKey?: string
-  onOpenSeif: (target: { seif: number }) => void
+  onPressLabel: (seif: number) => void
   onPressSpan: (seif: number, span: SpanAnchor) => void
   register: (key: string, y: number) => void
 }) {
@@ -429,7 +478,6 @@ const PageSeif = React.memo(function PageSeif({
       paddingHorizontal="xs"
       borderTopWidth="hairline"
       borderColor={SemanticColor.BorderDefault}
-      background={selected ? SemanticColor.AccentTint : undefined}
       onLayout={(e) => register(`seif:${unit.n}`, e.nativeEvent.layout.y)}
     >
       <UnitText
@@ -437,7 +485,7 @@ const PageSeif = React.memo(function PageSeif({
         label={`${marked ? '• ' : ''}${formatGematriya(unit.n)}`}
         hagahInRashi={typography.rashi}
         hagahTypeface={typography.commentaryTypeface}
-        onPressLabel={() => onOpenSeif({ seif: unit.n })}
+        onPressLabel={() => onPressLabel(unit.n)}
         onPressSpan={(span) => onPressSpan(unit.n, span)}
         activeKey={activeKey}
         words={seifWords('page', sefer, siman, unit.n)}

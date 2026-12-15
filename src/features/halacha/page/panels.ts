@@ -1,11 +1,13 @@
 /**
- * Where each mefaresh sits around the text on a wide screen. Every work has a
- * fixed home per chelek (a flank beside the text, or a column of the band
- * below it), so toggling one never moves the others: a panel whose works are
- * all off simply closes and its neighbours take the room.
+ * Where each mefaresh sits around the text on a wide screen. Each work has a
+ * fixed priority per chelek; the open ones fill the slots in that order: the
+ * right column, the left column, then the band below, split into two and then
+ * three columns. So the band opens only once both columns are taken, and a
+ * work's place depends only on which works before it are open. Past the last
+ * slot, the band's last column takes the rest as tabs.
  */
 
-/** One panel: the works it shows, in order. */
+/** One panel: usually one work; the last panel holds any overflow as tabs. */
 export interface Panel {
   id: string
   works: string[]
@@ -20,76 +22,49 @@ export interface PanelLayout {
   bottom: Panel[]
 }
 
-interface Homes {
-  right: string[]
-  left: string[]
-  bottom: string[][]
-}
-
 const GRA = ['beurHaGra', 'rabbiAkivaEiger', 'beerHaGolah']
 
-export const HOMES: Record<string, Homes> = {
-  oc: {
-    right: ['tureiZahav'],
-    left: ['magenAvraham'],
-    bottom: [['mb', 'biurHalacha'], ['baerHetev', 'shaareiTeshuvah'], GRA],
-  },
-  yd: {
-    right: ['sifteiKohen'],
-    left: ['tureiZahav'],
-    bottom: [['pitcheiTeshuva', 'baerHetev'], GRA],
-  },
-  eh: {
-    right: ['beitShmuel'],
-    left: ['chelkatMechokek'],
-    bottom: [['tureiZahav', 'pitcheiTeshuva', 'baerHetev'], GRA],
-  },
-  cm: {
-    right: ['meiratEinayim'],
-    left: ['sifteiKohen', 'tureiZahav'],
-    bottom: [
-      ['ketzotHaChoshen', 'netivotBeurim', 'netivotHidushim'],
-      ['urim', 'tumim', 'pitcheiTeshuva', 'baerHetev'],
-      GRA,
-    ],
-  },
+/** Which work gets the first free slot, per chelek. */
+export const PRIORITY: Record<string, string[]> = {
+  oc: ['tureiZahav', 'magenAvraham', 'mb', 'biurHalacha', 'baerHetev', 'shaareiTeshuvah', ...GRA],
+  yd: ['sifteiKohen', 'tureiZahav', 'pitcheiTeshuva', 'baerHetev', ...GRA],
+  eh: ['beitShmuel', 'chelkatMechokek', 'tureiZahav', 'pitcheiTeshuva', 'baerHetev', ...GRA],
+  cm: [
+    'meiratEinayim',
+    'sifteiKohen',
+    'tureiZahav',
+    'ketzotHaChoshen',
+    'netivotBeurim',
+    'netivotHidushim',
+    'urim',
+    'tumim',
+    'pitcheiTeshuva',
+    'baerHetev',
+    ...GRA,
+  ],
 }
 
-/** The most columns the band below holds; past it, the last column takes the rest. */
+/** The most columns the band below holds. */
 export const MAX_BOTTOM = 3
 
-/** Every work in the order the chelek's chips show them: flanks, then the band. */
-export function workOrder(chelek: string): string[] {
-  const h = HOMES[chelek]
-  return h ? [...h.right, ...h.left, ...h.bottom.flat()] : []
-}
+/** The chelek's works in priority order (what the chips show). */
+export const workOrder = (chelek: string): string[] => PRIORITY[chelek] ?? []
 
 /**
- * The panels for the works that are on (`shown`: enabled and with text in this
- * siman). `flanks` false (a narrower screen) moves the flanks into the band,
- * first. A work with no home joins the band's last column.
+ * The panels for the open works (`shown`: enabled and with text in this
+ * siman). `flanks` false (a narrower screen) has no columns beside the text,
+ * so the band fills first.
  */
 export function panelsFor(chelek: string, shown: ReadonlySet<string>, flanks: boolean): PanelLayout {
-  const h = HOMES[chelek] ?? { right: [], left: [], bottom: [] }
-  const homed = new Set(workOrder(chelek))
-  const strays = [...shown].filter((w) => !homed.has(w))
-  const panel = (id: string, works: string[]): Panel | undefined => {
-    const on = works.filter((w) => shown.has(w))
-    return on.length ? { id, works: on } : undefined
-  }
-  const band = [...h.bottom.map((works, i) => ({ id: `bottom${i}`, works }))]
-  if (strays.length) {
-    if (band.length) band[band.length - 1] = { ...band[band.length - 1], works: [...band[band.length - 1].works, ...strays] }
-    else band.push({ id: 'bottom0', works: strays })
-  }
-  const right = panel('right', h.right)
-  const left = panel('left', h.left)
-  let bottom = band.map((p) => panel(p.id, p.works)).filter((p): p is Panel => !!p)
-  if (!flanks) bottom = [right, left, ...bottom].filter((p): p is Panel => !!p)
-  if (bottom.length > MAX_BOTTOM) {
-    const keep = bottom.slice(0, MAX_BOTTOM - 1)
-    const rest = bottom.slice(MAX_BOTTOM - 1)
-    bottom = [...keep, { id: rest[0].id, works: rest.flatMap((p) => p.works) }]
+  const order = workOrder(chelek)
+  const open = [...order.filter((w) => shown.has(w)), ...[...shown].filter((w) => !order.includes(w))]
+  const queue = [...open]
+  const right = flanks && queue.length ? { id: 'right', works: [queue.shift()!] } : undefined
+  const left = flanks && queue.length ? { id: 'left', works: [queue.shift()!] } : undefined
+  const bottom: Panel[] = []
+  while (queue.length) {
+    const last = bottom.length === MAX_BOTTOM - 1
+    bottom.push({ id: `bottom${bottom.length}`, works: last ? queue.splice(0) : [queue.shift()!] })
   }
   return flanks ? { right, left, bottom } : { bottom }
 }

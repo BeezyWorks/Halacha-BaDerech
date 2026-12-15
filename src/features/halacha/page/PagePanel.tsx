@@ -1,5 +1,5 @@
-import { ScrollStack, SemanticColor, Stack, Text, formatGematriya } from '@beezyworks/design'
-import React, { useEffect, useMemo } from 'react'
+import { Icon, type IconName, ScrollStack, SemanticColor, Stack, Text, Touchable, formatGematriya } from '@beezyworks/design'
+import React, { useEffect, useMemo, useState } from 'react'
 
 import { Words, type WordStyle } from '../../reader/components/Words'
 import { commentKey } from '../../reader/engine/segments'
@@ -21,6 +21,27 @@ export interface Focus {
 }
 
 export const workName = (work: string) => (work === 'mb' ? 'משנה ברורה' : (worksById[work]?.he ?? work))
+export const workAbbr = (work: string) => (work === 'mb' ? 'מ״ב' : (worksById[work]?.abbr ?? work))
+
+/** Where a panel sits: its maximize and minimize arrows point the way it grows and shrinks. */
+export type PanelPlace = 'right' | 'left' | 'bottom'
+export type PanelMode = 'normal' | 'max' | 'min'
+
+const ARROWS: Record<PanelPlace, { grow: IconName; shrink: IconName }> = {
+  right: { grow: 'chevrons-left', shrink: 'chevrons-right' },
+  left: { grow: 'chevrons-right', shrink: 'chevrons-left' },
+  bottom: { grow: 'chevron-up', shrink: 'chevron-down' },
+}
+
+function PanelButton({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
+  return (
+    <Touchable accessibilityRole="button" accessibilityLabel={label} onPress={onPress}>
+      <Stack width={32} height={32} radius="full" align="center" justify="center">
+        <Icon name={icon} size={16} color={SemanticColor.TextSecondary} />
+      </Stack>
+    </Touchable>
+  )
+}
 
 interface PagePanelProps {
   sefer: string
@@ -32,6 +53,9 @@ interface PagePanelProps {
   focus?: Focus
   onPressComment: (work: string, c: Comment) => void
   typography: Typography
+  place: PanelPlace
+  mode: PanelMode
+  onMode: (mode: PanelMode) => void
 }
 
 /** One work's comment: "(א)", the dibur hamaschil in bold, the rest; washed while it is the one being read. */
@@ -104,21 +128,30 @@ export const PagePanel = React.memo(function PagePanel({
   focus,
   onPressComment,
   typography,
+  place,
+  mode,
+  onMode,
 }: PagePanelProps) {
   const { scrollRef, register, scrollToKeys } = useScrollRegistry()
+  // The last panel can hold several works: one tab at a time.
+  const [tab, setTab] = useState(panel.works[0])
+  const work = panel.works.includes(tab) ? tab : panel.works[0]
 
   // Seif by seif, each work's comments on it in the panel's order.
+  // The work's comments seif by seif.
   const seifim = useMemo(() => {
-    const by = new Map<number, { work: string; comments: Comment[] }[]>()
-    for (const work of panel.works) {
-      const forSeif = new Map<number, Comment[]>()
-      for (const c of comments[work] ?? []) forSeif.set(c.seif, [...(forSeif.get(c.seif) ?? []), c])
-      for (const [seif, cs] of forSeif) by.set(seif, [...(by.get(seif) ?? []), { work, comments: cs }])
-    }
+    const by = new Map<number, Comment[]>()
+    for (const c of comments[work] ?? []) by.set(c.seif, [...(by.get(c.seif) ?? []), c])
     return [...by.entries()].sort((a, b) => a[0] - b[0])
-  }, [panel.works, comments])
+  }, [work, comments])
 
-  const mine = focus && panel.works.includes(focus.work) ? focus : undefined
+  const mine = focus && focus.work === work ? focus : undefined
+
+  // A marker tapped in the text for a work on another tab: switch to it.
+  useEffect(() => {
+    if (focus?.from === 'text' && focus.work !== work && panel.works.includes(focus.work)) setTab(focus.work)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per tap
+  }, [focus?.n])
 
   // Keep the seif being read in view (or the comment being read, when it is in that seif).
   useEffect(() => {
@@ -132,47 +165,81 @@ export const PagePanel = React.memo(function PagePanel({
 
   // A marker tapped in the text: bring its comment up.
   useEffect(() => {
-    if (mine?.from === 'text') scrollToKeys([`seif:${mine.seif}`, `c:${mine.key}`], 0, 8)
+    if (mine?.from !== 'text') return
+    // Right after a tab switch the comment is not laid out yet: try again shortly.
+    if (!scrollToKeys([`seif:${mine.seif}`, `c:${mine.key}`], 0, 8))
+      setTimeout(() => scrollToKeys([`seif:${mine.seif}`, `c:${mine.key}`], 0, 8), 150)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per tap
-  }, [mine?.n])
+  }, [mine?.n, work])
 
-  const several = panel.works.length > 1
+  const arrows = ARROWS[place]
+  if (mode === 'min') {
+    // Folded away: a strip with the work's name that opens it again.
+    return (
+      <Touchable accessibilityRole="button" accessibilityLabel={`Show ${workName(work)}`} onPress={() => onMode('normal')}>
+        <Stack
+          direction={place === 'bottom' ? 'rowReverse' : 'column'}
+          align="center"
+          gap="xs"
+          padding="sm"
+          minHeight={place === 'bottom' ? 44 : undefined}
+        >
+          <Icon name={arrows.grow} size={16} color={SemanticColor.TextSecondary} />
+          {panel.works.map((w) => (
+            <Text key={w} variant="label" bold color={workColor(w).text}>
+              {workAbbr(w)}
+            </Text>
+          ))}
+        </Stack>
+      </Touchable>
+    )
+  }
+
   return (
     <Stack grow height={0} gap="xs">
-      <Stack direction="rowReverse" wrap gap="sm" paddingHorizontal="sm" paddingTop="sm">
-        {panel.works.map((w) => (
-          <Text key={w} variant="label" bold color={workColor(w).text}>
-            {workName(w)}
-          </Text>
-        ))}
+      <Stack direction="rowReverse" align="center" gap="sm" paddingHorizontal="sm" paddingTop="xs">
+        <Stack grow width={0} direction="rowReverse" wrap gap="md">
+          {panel.works.map((w) =>
+            panel.works.length > 1 ? (
+              <Touchable key={w} accessibilityRole="button" accessibilityState={{ selected: w === work }} onPress={() => setTab(w)}>
+                <Text variant="label" bold={w === work} color={w === work ? workColor(w).text : SemanticColor.TextSecondary}>
+                  {workAbbr(w)}
+                </Text>
+              </Touchable>
+            ) : (
+              <Text key={w} variant="label" bold color={workColor(w).text}>
+                {workName(w)}
+              </Text>
+            ),
+          )}
+        </Stack>
+        {mode === 'max' ? (
+          <PanelButton icon="shrink" label="Restore the panel" onPress={() => onMode('normal')} />
+        ) : (
+          <>
+            <PanelButton icon={arrows.grow} label="Maximize the panel" onPress={() => onMode('max')} />
+            <PanelButton icon={arrows.shrink} label="Minimize the panel" onPress={() => onMode('min')} />
+          </>
+        )}
       </Stack>
       <ScrollStack scrollRef={scrollRef} padding="sm" gap="sm">
-        {seifim.map(([seif, groups]) => (
+        {seifim.map(([seif, list]) => (
           <Stack key={seif} gap="xs" onLayout={(e) => register(`seif:${seif}`, e.nativeEvent.layout.y)}>
             <Text variant="caption" color={SemanticColor.TextSecondary}>
               {seif ? `סעיף ${formatGematriya(seif)}` : ''}
             </Text>
-            {groups.map((g) => (
-              <React.Fragment key={g.work}>
-                {several ? (
-                  <Text variant="caption" bold color={workColor(g.work).text}>
-                    {worksById[g.work]?.abbr ?? (g.work === 'mb' ? 'מ״ב' : g.work)}
-                  </Text>
-                ) : null}
-                {g.comments.map((c) => (
-                  <PanelComment
-                    key={`${g.work}/${c.sk}`}
-                    sefer={sefer}
-                    siman={siman}
-                    work={g.work}
-                    comment={c}
-                    active={mine?.key === commentKey(g.work, c.seif, c.sk)}
-                    onPress={onPressComment}
-                    register={register}
-                    typography={typography}
-                  />
-                ))}
-              </React.Fragment>
+            {list.map((c) => (
+              <PanelComment
+                key={c.sk}
+                sefer={sefer}
+                siman={siman}
+                work={work}
+                comment={c}
+                active={mine?.key === commentKey(work, c.seif, c.sk)}
+                onPress={onPressComment}
+                register={register}
+                typography={typography}
+              />
             ))}
           </Stack>
         ))}

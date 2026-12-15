@@ -1,31 +1,38 @@
 import { panelsFor } from '../panels'
 
 const set = (...w: string[]) => new Set(w)
+const shape = (l: ReturnType<typeof panelsFor>) => ({
+  right: l.right?.works,
+  left: l.left?.works,
+  bottom: l.bottom.map((p) => p.works),
+})
 
 describe('panelsFor', () => {
-  it('gives each work its home, and closes empty panels', () => {
-    const l = panelsFor('oc', set('magenAvraham', 'tureiZahav', 'mb', 'baerHetev'), true)
-    expect(l.right?.works).toEqual(['tureiZahav'])
-    expect(l.left?.works).toEqual(['magenAvraham'])
-    expect(l.bottom.map((p) => p.works)).toEqual([['mb'], ['baerHetev']])
+  it('fills the right column, then the left, before opening the band', () => {
+    expect(shape(panelsFor('yd', set('sifteiKohen'), true))).toEqual({ right: ['sifteiKohen'], left: undefined, bottom: [] })
+    expect(shape(panelsFor('yd', set('tureiZahav'), true))).toEqual({ right: ['tureiZahav'], left: undefined, bottom: [] })
+    expect(shape(panelsFor('yd', set('tureiZahav', 'sifteiKohen'), true))).toEqual({
+      right: ['sifteiKohen'],
+      left: ['tureiZahav'],
+      bottom: [],
+    })
   })
 
-  it('keeps a work in its panel when others are toggled', () => {
-    const a = panelsFor('oc', set('baerHetev', 'shaareiTeshuvah', 'beurHaGra'), true)
-    const b = panelsFor('oc', set('mb', 'baerHetev', 'shaareiTeshuvah', 'beurHaGra'), true)
-    expect(a.bottom.find((p) => p.works.includes('baerHetev'))?.id).toBe('bottom1')
-    expect(b.bottom.find((p) => p.works.includes('baerHetev'))?.id).toBe('bottom1')
-    expect(a.right).toBeUndefined()
+  it('splits the band, then adds a third column, then tabs the rest in it', () => {
+    const l = panelsFor('oc', set('tureiZahav', 'magenAvraham', 'mb', 'baerHetev', 'beurHaGra', 'beerHaGolah'), true)
+    expect(shape(l)).toEqual({
+      right: ['tureiZahav'],
+      left: ['magenAvraham'],
+      bottom: [['mb'], ['baerHetev'], ['beurHaGra', 'beerHaGolah']],
+    })
   })
 
-  it('moves the flanks into the band on a narrow screen, at most three columns', () => {
+  it('fills the band first on a narrow screen', () => {
     const l = panelsFor('oc', set('magenAvraham', 'tureiZahav', 'mb', 'baerHetev'), false)
-    expect(l.right).toBeUndefined()
-    expect(l.bottom.map((p) => p.works)).toEqual([['tureiZahav'], ['magenAvraham'], ['mb', 'baerHetev']])
+    expect(shape(l)).toEqual({ right: undefined, left: undefined, bottom: [['tureiZahav'], ['magenAvraham'], ['mb', 'baerHetev']] })
   })
 
-  it('puts a work with no home in the last column', () => {
-    const l = panelsFor('yd', set('sifteiKohen', 'somethingNew'), true)
-    expect(l.bottom.map((p) => p.works)).toEqual([['somethingNew']])
+  it('puts a work with no priority after the known ones', () => {
+    expect(shape(panelsFor('yd', set('somethingNew', 'sifteiKohen'), true)).left).toEqual(['somethingNew'])
   })
 })
