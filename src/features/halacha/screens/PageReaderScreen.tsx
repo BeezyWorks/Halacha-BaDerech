@@ -368,8 +368,8 @@ function PageBody({
         </GlassPill>,
       )}
       {hasEnglish || present.length ? (
-        <Stack paddingHorizontal="lg" paddingBottom="sm">
-          <ChipScroller rtl gap="xs">
+        <Stack paddingHorizontal="lg" paddingTop="xs" paddingBottom="sm">
+          <ChipScroller rtl gap="xs" padding="none">
             {hasEnglish ? (
               <LayerChip label="English" selected={english} onPress={() => toggleWork(chelek, ENGLISH)} />
             ) : null}
