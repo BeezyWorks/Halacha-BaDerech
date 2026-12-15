@@ -1,1 +1,1 @@
-export { ReaderScreen as default } from '@/features/halacha/screens/ReaderScreen'
+export { ReaderRoute as default } from '@/features/halacha/screens/ReaderRoute'

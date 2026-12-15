@@ -20,6 +20,8 @@ interface UnitTextProps {
   onPressSpan?: (span: SpanAnchor) => void
   /** Makes every word long-pressable for the dictionary; `scope` must be unique per rendered copy. */
   words?: WordsTarget
+  /** The `key` of a span to wash in its work's tint (the comment being read beside the text). */
+  activeKey?: string
 }
 
 /**
@@ -38,6 +40,7 @@ export const UnitText = React.memo(function UnitText({
   onPressLabel,
   onPressSpan,
   words,
+  activeKey,
 }: UnitTextProps) {
   const color = muted ? SemanticColor.TextSecondary : undefined
   return (
@@ -60,6 +63,7 @@ export const UnitText = React.memo(function UnitText({
           rashiScript: run.hagah && hagahInRashi,
           typeface: run.hagah && !hagahInRashi ? hagahTypeface : undefined,
           color,
+          highlight: activeKey && run.span?.key === activeKey ? run.span.color.tint : undefined,
         }
         const onPressRun = run.span && onPressSpan ? () => onPressSpan(run.span!) : undefined
         return (
@@ -84,6 +88,7 @@ export const UnitText = React.memo(function UnitText({
                 superscript
                 bold
                 color={span.color.text}
+                highlight={span.key === activeKey ? span.color.tint : undefined}
                 onPress={onPressSpan ? () => onPressSpan(span) : undefined}
               >
                 {` ${span.label} `}
