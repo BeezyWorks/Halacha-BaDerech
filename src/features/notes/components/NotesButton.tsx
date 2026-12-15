@@ -10,9 +10,18 @@ import { SeifNoteBar } from './SeifNoteBar'
 /**
  * Opens the notes on one seif in the sheet (a side panel on wide screens):
  * the seif's note bar, as in the phone's seif viewer. Tinted while the seif has a note.
- * `glass`: sized and tinted for a `GlassPill`.
+ * `glass`: sized and tinted for a `GlassPill`. `onPress`: open the note some
+ * other way (the seif viewer opens its own note bar).
  */
-export function NotesButton({ location, glass }: { location: SeifLocation; glass?: boolean }) {
+export function NotesButton({
+  location,
+  glass,
+  onPress,
+}: {
+  location: SeifLocation
+  glass?: boolean
+  onPress?: () => void
+}) {
   const sheet = useSheet()
   // A boolean is stable between renders, so it can be selected directly.
   const hasNotes = useNotesStore((s) => s.notes.some((n) => sameLocation(n.location, location)))
@@ -22,15 +31,17 @@ export function NotesButton({ location, glass }: { location: SeifLocation; glass
       name="note"
       color={hasNotes ? SemanticColor.AccentPrimary : glass ? SemanticColor.TextAccent : SemanticColor.TextSecondary}
       accessibilityLabel={hasNotes ? 'Notes on this seif' : 'Add a note on this seif'}
-      onPress={() =>
-        sheet.show({
+      onPress={
+        onPress ??
+        (() =>
+          sheet.show({
           title: `הערות · סימן ${formatGematriya(location.siman)} סעיף ${formatGematriya(location.seif)}`,
           content: (
             <Stack padding="md">
               <SeifNoteBar floating={false} location={location} />
             </Stack>
           ),
-        })
+          }))
       }
     />
   )

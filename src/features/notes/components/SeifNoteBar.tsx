@@ -10,7 +10,21 @@ import { seifNoteOf, useNotesStore } from '../store/notesStore'
  * so paging or closing the sheet loses nothing. `floating` (default): over
  * the bottom of its parent, which leaves room for it.
  */
-export function SeifNoteBar({ location, floating = true }: { location: SeifLocation; floating?: boolean }) {
+export function SeifNoteBar({
+  location,
+  floating = true,
+  editing,
+  onEditingChange,
+  showAdd,
+}: {
+  location: SeifLocation
+  floating?: boolean
+  /** The editor opened from outside (a header's note button): see the DL `NoteBar`. */
+  editing?: boolean
+  onEditingChange?: (editing: boolean) => void
+  /** `false`: no "Add a note…" row, when the note is added from a button elsewhere. */
+  showAdd?: boolean
+}) {
   // Select the stable array and find the note locally: a derived selector loops forever.
   const notes = useNotesStore((s) => s.notes)
   const setSeifNote = useNotesStore((s) => s.setSeifNote)
@@ -28,6 +42,9 @@ export function SeifNoteBar({ location, floating = true }: { location: SeifLocat
       onSave={save}
       onDraftChange={save}
       onDelete={() => setSeifNote(location, '')}
+      editing={editing}
+      onEditingChange={onEditingChange}
+      showAdd={showAdd}
     />
   )
 }

@@ -97,15 +97,19 @@ same conventions.
   read in the **seif viewer** (`halacha/viewer/`), in the root `SheetRoot`
   (DL `BottomSheetModal`): opened by the seif's letter, its "ט״ז 2 · מ״א 1"
   summary (`reader/Marginalia`) or a tapped dibur hamaschil, it pages between
-  the siman's seifim like the mishna app's detail (header `PagerPill` + bookmark,
+  the siman's seifim like the mishna app's detail (header `PagerPill`, and the note and
+  bookmark in a `GlassPill` as on the tablet page,
   a `ViewPager` of pages, `seifViewerStore` shared by header and pages since the
   header is captured when shown). A page is the seif pinned in a `SplitPane`
   over its nosei keilim (`SeifPanel`; the Biur Halacha, `BiurHalachaPanel`, in the
   Mishna Berura), with the seif's note in a floating DL `NoteBar`
-  (`notes/SeifNoteBar`, one note per seif: `setSeifNote`). Tapping a dibur
+  (`notes/SeifNoteBar`, one note per seif: `setSeifNote`), shown when the seif has a
+  note or the header's note button opened its editor (`noteOpen`; no "Add a note…"
+  row). `KeyboardAvoider` keeps the editor above the keyboard (on web too). Tapping a dibur
   hamaschil in the pinned seif washes every work on it (`Run.also`, as on the
   tablet page) and scrolls to the first; when several share it, a row of them
-  under the divider jumps between them (`CommentaryPanel`). Closing leaves the
+  under the divider jumps between them (`CommentaryPanel`). Tapping a comment washes
+  it and the words it quotes in the seif. Closing leaves the
   reader at the seif paged to. The nosei keilim no longer open inline.
 - Locations are `{ sefer, siman, seif }` (`features/halacha/types.ts`;
   `sefer` is one of `oc | yd | eh | cm | mb | kitzur`). Bookmarks, notes

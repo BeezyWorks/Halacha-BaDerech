@@ -19,6 +19,9 @@ interface SeifViewerState {
   /** Index into `seifim` of the page showing. */
   index: number
   focus?: SeifFocus
+  /** The note editor is open on the page showing (the header's note button opens it). */
+  noteOpen: boolean
+  setNoteOpen: (open: boolean) => void
   open: (bundle: SimanBundle, seifim: number[], focus: SeifFocus) => void
   setIndex: (index: number) => void
   close: () => void
@@ -38,16 +41,18 @@ const remember = (bundle: SimanBundle | undefined, seif: number | undefined) => 
 export const useSeifViewerStore = create<SeifViewerState>()((set, get) => ({
   seifim: [],
   index: 0,
+  noteOpen: false,
+  setNoteOpen: (noteOpen) => set({ noteOpen }),
   open: (bundle, seifim, focus) => {
     const index = Math.max(0, seifim.indexOf(focus.seif))
-    set({ bundle, seifim, index, focus })
+    set({ bundle, seifim, index, focus, noteOpen: false })
     remember(bundle, seifim[index])
   },
   setIndex: (index) => {
     const { bundle, seifim } = get()
     if (index < 0 || index >= seifim.length) return
-    set({ index })
+    set({ index, noteOpen: false })
     remember(bundle, seifim[index])
   },
-  close: () => set({ bundle: undefined, focus: undefined }),
+  close: () => set({ bundle: undefined, focus: undefined, noteOpen: false }),
 }))

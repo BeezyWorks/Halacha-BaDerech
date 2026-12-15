@@ -51,7 +51,7 @@ const NO_KEYS: string[] = []
  * pasuk panel), then each work's comments under a heading in the work's
  * color. Tapping the text washes the comments on it until the next tap; when
  * several works speak on it, a row of them under the divider jumps between
- * them. One engine for any app: it only knows groups of comments.
+ * them. Tapping a comment washes it and the words it quotes in the text. One engine for any app: it only knows groups of comments.
  */
 export function CommentaryPanel({
   renderTop,
@@ -106,6 +106,13 @@ export function CommentaryPanel({
     return () => cancel.current?.()
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only on open
   }, [])
+
+  // A comment tapped in the list: wash it, and the words it quotes in the pinned text. Within a
+  // shared dibur hamaschil the others stay washed, so its row of works stays.
+  const select = useCallback(
+    (key: string) => setFocused((keys) => (keys.includes(key) ? keys : [key])),
+    [],
+  )
 
   // A shared dibur hamaschil: its works, to jump between.
   const shared = focused.length > 1 ? focused : NO_KEYS
@@ -186,6 +193,7 @@ export function CommentaryPanel({
               {group.comments.map((c: ReaderComment) => {
                 const key = `${group.work}/${c.seif}/${c.sk}`
                 const words = wordsFor?.(group.work, c)
+                const press = () => select(key)
                 return (
                   <Stack
                     key={key}
@@ -194,16 +202,16 @@ export function CommentaryPanel({
                     background={focused.includes(key) ? group.color.tint : undefined}
                     onLayout={(e) => register(key, e.nativeEvent.layout.y)}
                   >
-                    <Text content secondary>
-                      <Text content secondary bold color={group.color.text}>
+                    <Text content secondary onPress={press}>
+                      <Text content secondary bold color={group.color.text} onPress={press}>
                         {`${c.label} `}
                       </Text>
                       {c.dh ? (
-                        <Text content secondary bold color={group.color.text}>
+                        <Text content secondary bold color={group.color.text} onPress={press}>
                           {`${c.dh} `}
                         </Text>
                       ) : null}
-                      {words ? <Words {...words} text={c.text} style={COMMENT_STYLE} /> : c.text}
+                      {words ? <Words {...words} text={c.text} style={COMMENT_STYLE} onPress={press} /> : c.text}
                     </Text>
                   </Stack>
                 )
