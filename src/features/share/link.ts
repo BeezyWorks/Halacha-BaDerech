@@ -5,7 +5,7 @@ import { type SeifLocation, seifLabel } from '../halacha/types'
 /** Where the web app is served. Native builds share links to it, since a shared
  * link must open for someone without the app. On web the page's own origin wins
  * (preview deploys and localhost share themselves). */
-export const SITE_URL = process.env.EXPO_PUBLIC_SITE_URL ?? 'https://halachabaderech.app'
+export const SITE_URL = process.env.EXPO_PUBLIC_SITE_URL ?? 'https://halacha.baderech.app'
 
 export function siteOrigin(): string {
   if (Platform.OS === 'web' && typeof window !== 'undefined' && window.location?.origin) {
