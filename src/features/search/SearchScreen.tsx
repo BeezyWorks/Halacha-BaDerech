@@ -20,13 +20,13 @@ import { gematria } from '../halacha/content/parse'
 import { seferById } from '../halacha/data/catalog'
 import { useSimanEntries } from '../halacha/hooks/useSeferTitles'
 import { useSiman } from '../halacha/hooks/useSiman'
-import { searchSimanim } from '../halacha/search/searchSimanim'
+import { parseSimanNumber, searchSimanim } from '../halacha/search/searchSimanim'
 import { seferShortName, seifLabel } from '../halacha/types'
-import { hilchosOf } from '../halacha/works'
 import { useNotesStore } from '../notes/store/notesStore'
 import { parseRef } from './parseRef'
 import { fromUnitId } from './normalize'
 import { queryWords, searchSefer, snippet } from './textSearch'
+import { searchHilchos } from './topics'
 
 /** The result groups, in chip order (right to left after All). */
 const GROUPS = [
@@ -174,24 +174,25 @@ export function SearchScreen() {
   const hits = useTextHits(trimmed)
   const notes = useNotesStore((s) => s.notes)
 
-  const entries = useSimanEntries(ALL_SEFARIM, trimmed.length > 1)
-  const scope = useMemo(() => ALL_SEFARIM.map((id) => ({ id })), [])
+  // A bare siman number ("52", "נב", even "5") lists that siman in every sefer (or the
+  // chosen work's), so it surfaces whole rather than as one of six headings.
+  const number = useMemo(() => parseSimanNumber(trimmed), [trimmed])
+  const entries = useSimanEntries(ALL_SEFARIM, trimmed.length > 1 || number !== undefined)
+  const scope = useMemo(() => {
+    const group = GROUPS.find((g) => g.id === filter)
+    return (number !== undefined && group ? group.sefarim : ALL_SEFARIM).map((id) => ({ id }))
+  }, [number, filter])
   const headings = useMemo(
     () =>
-      trimmed.length > 1 && !ref ? searchSimanim(trimmed, scope, entries).simanim.slice(0, 6) : [],
-    [trimmed, ref, scope, entries],
-  )
-  const hilchos = useMemo(
-    () =>
-      trimmed.length > 1
-        ? (['oc', 'yd', 'eh', 'cm', 'kitzur'] as const).flatMap((c) =>
-            hilchosOf(c)
-              .map((h, i) => ({ chelek: c, i, h }))
-              .filter(({ h }) => h.title.includes(trimmed)),
+      (trimmed.length > 1 || number !== undefined) && !ref
+        ? searchSimanim(trimmed, scope, entries).simanim.slice(
+            0,
+            number !== undefined ? undefined : 6,
           )
         : [],
-    [trimmed],
+    [trimmed, number, ref, scope, entries],
   )
+  const hilchos = useMemo(() => searchHilchos(trimmed), [trimmed])
   const noteHits = useMemo(
     () =>
       trimmed ? notes.filter((n) => n.text.toLowerCase().includes(trimmed.toLowerCase())) : [],
@@ -253,10 +254,11 @@ export function SearchScreen() {
                 onPress={() => router.push(hrefFor(ref))}
               />
             ) : null}
-            {filter === 'all' && (headings.length || hilchos.length) ? (
+            {(filter === 'all' || (number !== undefined && filter !== 'notes')) &&
+            (headings.length || hilchos.length) ? (
               <Stack gap="xs">
                 <Text variant="label" bold color={SemanticColor.TextSecondary} align="right">
-                  Headings
+                  {number !== undefined ? `סימן ${gematria(number)}` : 'Headings'}
                 </Text>
                 <Stack
                   background={SemanticColor.SurfaceCard}
@@ -320,9 +322,11 @@ export function SearchScreen() {
               </Stack>
             ) : null}
             {trimmed &&
-            hits &&
+            (hits || !words.length) &&
             !ref &&
-            !Object.values(hits).some((h) => h.length) &&
+            !hilchos.length &&
+            !headings.length &&
+            !Object.values(hits ?? {}).some((h) => h.length) &&
             !noteHits.length ? (
               <Text variant="body" color={SemanticColor.TextSecondary}>
                 Nothing found.

@@ -15,7 +15,7 @@ export function normalize(text: string): string {
  * compares a query against a few hundred known names. `endings` also folds
  * the word-final -os/-ot and silent -h, which is wrong for a half-typed
  * query, so `matches` tries both. */
-function foldWord(word: string, endings: boolean): string {
+export function foldWord(word: string, endings: boolean): string {
   let w = word
     .replace(/sh/g, 'š')
     .replace(/kh|ch/g, 'h')
