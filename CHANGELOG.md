@@ -1,3 +1,20 @@
+# [1.3.0](https://github.com/BeezyWorks/Halacha-BaDerech/compare/v1.2.0...v1.3.0) (2026-12-15)
+
+
+### Bug Fixes
+
+* **reader:** align the page reader's chips with the header margin and right-align them ([f2f1f8d](https://github.com/BeezyWorks/Halacha-BaDerech/commit/f2f1f8d5c747271232b06e494d1fbb041f626a29))
+* **reader:** panels scroll to their seif and comment once laid out ([8fb8bc7](https://github.com/BeezyWorks/Halacha-BaDerech/commit/8fb8bc7844dd6110a4018653ac76727e3b1cefac))
+
+
+### Features
+
+* **home:** tablet layout with all chelakim at once ([90ea68d](https://github.com/BeezyWorks/Halacha-BaDerech/commit/90ea68d584a4e1edd506a7f89bd0f0feed41d846))
+* **reader:** a shared dibur hamaschil focuses every work on it ([a867614](https://github.com/BeezyWorks/Halacha-BaDerech/commit/a867614e0fee59f5f6cd5887319139254e38b99e))
+* **reader:** notes beside the bookmark in a glass pill, clearer panel icons ([266b53c](https://github.com/BeezyWorks/Halacha-BaDerech/commit/266b53c84437ec6c70c2212c893d1f26324e960b))
+* **reader:** one panel per mefaresh, filled column by column, with maximize and minimize ([32462b3](https://github.com/BeezyWorks/Halacha-BaDerech/commit/32462b33513c439c220129e2556e703fcad5d6a3))
+* **reader:** tablet page with the nosei keilim in panels around the text ([1243b07](https://github.com/BeezyWorks/Halacha-BaDerech/commit/1243b07e8bc7d4d11c24f0c85717fec90fab4272))
+
 # [1.2.0](https://github.com/BeezyWorks/Halacha-BaDerech/compare/v1.1.1...v1.2.0) (2026-12-14)
 
 
