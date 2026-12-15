@@ -218,7 +218,8 @@ function PageBody({
     const seif = sk?.seif ?? initialSeif
     if (!seif || (seif <= 1 && !sk)) return
     setCurrent(seif)
-    if (sk) setFocus({ key: commentKey('mb', sk.seif, sk.sk), work: 'mb', seif: sk.seif, from: 'text', n: ++taps.current })
+    if (sk)
+      setFocus({ comments: [{ key: commentKey('mb', sk.seif, sk.sk), work: 'mb' }], seif: sk.seif, from: 'text', n: ++taps.current })
     let tries = 0
     let settled = false
     const timer = setInterval(() => {
@@ -260,16 +261,16 @@ function PageBody({
     [scrollToKeys],
   )
 
-  // A marker in the text: its comment, in its panel.
-  const onPressSpan = useCallback(
-    (seif: number, span: SpanAnchor) =>
-      setFocus({ key: span.key, work: span.work, seif, from: 'text', n: ++taps.current }),
+  // A marker or words in the text: the comment of every work on them, each in its panel.
+  const onPressSpans = useCallback(
+    (seif: number, spans: SpanAnchor[]) =>
+      setFocus({ comments: spans.map((s) => ({ key: s.key, work: s.work })), seif, from: 'text', n: ++taps.current }),
     [],
   )
   // A comment in a panel: its dibur hamaschil, in the text.
   const onPressComment = useCallback(
     (work: string, c: Comment) => {
-      setFocus({ key: commentKey(work, c.seif, c.sk), work, seif: c.seif, from: 'panel', n: ++taps.current })
+      setFocus({ comments: [{ key: commentKey(work, c.seif, c.sk), work }], seif: c.seif, from: 'panel', n: ++taps.current })
       if (c.seif !== reading.current) scrollToKeys(['body', `seif:${c.seif}`], 0, 60)
     },
     [scrollToKeys],
@@ -404,9 +405,9 @@ function PageBody({
                       index={index}
                       english={english}
                       marked={marked.has(u.n)}
-                      activeKey={focus?.seif === u.n ? focus.key : undefined}
+                      activeKeys={focus?.seif === u.n ? focus.comments.map((c) => c.key) : undefined}
                       onPressLabel={scrollToSeif}
-                      onPressSpan={onPressSpan}
+                      onPressSpans={onPressSpans}
                       register={register}
                     />
                   ))}
@@ -449,9 +450,9 @@ const PageSeif = React.memo(function PageSeif({
   index,
   english,
   marked,
-  activeKey,
+  activeKeys,
   onPressLabel,
-  onPressSpan,
+  onPressSpans,
   register,
 }: {
   sefer: string
@@ -461,9 +462,9 @@ const PageSeif = React.memo(function PageSeif({
   index: ReadonlyMap<string, Comment>
   english: boolean
   marked: boolean
-  activeKey?: string
+  activeKeys?: readonly string[]
   onPressLabel: (seif: number) => void
-  onPressSpan: (seif: number, span: SpanAnchor) => void
+  onPressSpans: (seif: number, spans: SpanAnchor[]) => void
   register: (key: string, y: number) => void
 }) {
   const typography = useTypography()
@@ -486,8 +487,9 @@ const PageSeif = React.memo(function PageSeif({
         hagahInRashi={typography.rashi}
         hagahTypeface={typography.commentaryTypeface}
         onPressLabel={() => onPressLabel(unit.n)}
-        onPressSpan={(span) => onPressSpan(unit.n, span)}
-        activeKey={activeKey}
+        onPressSpan={(span) => onPressSpans(unit.n, [span])}
+        onPressSpans={(spans) => onPressSpans(unit.n, spans)}
+        activeKeys={activeKeys}
         words={seifWords('page', sefer, siman, unit.n)}
       />
       {english && unit.en ? <EnglishText text={unit.en} rule={SemanticColor.AccentPrimary} /> : null}

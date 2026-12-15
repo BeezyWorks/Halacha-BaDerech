@@ -54,7 +54,8 @@ export function visibleAnchors(
 /**
  * Splits a unit's text at every mark and span boundary into runs. Each run
  * knows if it is inside a hagah, which span it is highlighted for (where
- * spans overlap, the narrowest wins, then the earliest work) and which labels
+ * spans overlap, the narrowest wins, then the earliest work; the others are
+ * in `also`) and which labels
  * to draw after it (the spans that end there). Runs that would render
  * identically are merged, so a long seif is a handful of nodes.
  */
@@ -89,10 +90,12 @@ export function buildRuns(text: string, marks: ReaderMark[] = [], spans: SpanAnc
         span = s
       }
     }
+    const also = spans.filter((s) => s !== span && s.start <= a && s.end >= b)
     runs.push({
       text: text.slice(a, b),
       hagah: hagot.some((m) => m.start <= a && b <= m.end),
       span,
+      ...(also.length ? { also } : {}),
       labels: spans.filter((s) => s.end === b),
     })
   }
@@ -100,7 +103,8 @@ export function buildRuns(text: string, marks: ReaderMark[] = [], spans: SpanAnc
   const merged: Run[] = []
   for (const run of runs) {
     const prev = merged[merged.length - 1]
-    if (prev && prev.labels.length === 0 && prev.hagah === run.hagah && prev.span === run.span) {
+    const sameAlso = (prev?.also ?? []).map((s) => s.key).join() === (run.also ?? []).map((s) => s.key).join()
+    if (prev && prev.labels.length === 0 && prev.hagah === run.hagah && prev.span === run.span && sameAlso) {
       prev.text += run.text
       prev.labels = run.labels
     } else {

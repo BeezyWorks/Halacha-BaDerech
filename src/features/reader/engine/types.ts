@@ -71,6 +71,8 @@ export interface Run {
   hagah: boolean
   /** The span this text is highlighted for (the narrowest one covering it). */
   span?: SpanAnchor
+  /** The other spans covering this text (two works on one dibur hamaschil), when there are any. */
+  also?: SpanAnchor[]
   /** Labels to draw right after this text (spans ending here). */
   labels: SpanAnchor[]
 }

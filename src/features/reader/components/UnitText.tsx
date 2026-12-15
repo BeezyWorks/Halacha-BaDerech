@@ -20,8 +20,12 @@ interface UnitTextProps {
   onPressSpan?: (span: SpanAnchor) => void
   /** Makes every word long-pressable for the dictionary; `scope` must be unique per rendered copy. */
   words?: WordsTarget
-  /** The `key` of a span to wash in its work's tint (the comment being read beside the text). */
-  activeKey?: string
+  /** Tapping a run's text with every span covering it (two works on one dibur hamaschil); used
+   * instead of `onPressSpan` for text, which still handles the raised labels. */
+  onPressSpans?: (spans: SpanAnchor[]) => void
+  /** The `key`s of spans to wash (the comments being read beside the text): a run takes the tint
+   * of the first of its spans that is active. */
+  activeKeys?: readonly string[]
 }
 
 /**
@@ -40,7 +44,8 @@ export const UnitText = React.memo(function UnitText({
   onPressLabel,
   onPressSpan,
   words,
-  activeKey,
+  onPressSpans,
+  activeKeys,
 }: UnitTextProps) {
   const color = muted ? SemanticColor.TextSecondary : undefined
   return (
@@ -57,15 +62,23 @@ export const UnitText = React.memo(function UnitText({
         </Text>
       ) : null}
       {runs.map((run, i) => {
+        const covering = run.span ? [run.span, ...(run.also ?? [])] : []
+        const lit = activeKeys?.length ? covering.find((s) => activeKeys.includes(s.key)) : undefined
         const style: WordStyle = {
           content: true,
           secondary: muted || (run.hagah && !hagahInRashi),
           rashiScript: run.hagah && hagahInRashi,
           typeface: run.hagah && !hagahInRashi ? hagahTypeface : undefined,
           color,
-          highlight: activeKey && run.span?.key === activeKey ? run.span.color.tint : undefined,
+          highlight: lit?.color.tint,
         }
-        const onPressRun = run.span && onPressSpan ? () => onPressSpan(run.span!) : undefined
+        const onPressRun = !run.span
+          ? undefined
+          : onPressSpans
+            ? () => onPressSpans(covering)
+            : onPressSpan
+              ? () => onPressSpan(run.span!)
+              : undefined
         return (
           <React.Fragment key={i}>
             <Text {...style} onPress={onPressRun}>
@@ -88,7 +101,7 @@ export const UnitText = React.memo(function UnitText({
                 superscript
                 bold
                 color={span.color.text}
-                highlight={span.key === activeKey ? span.color.tint : undefined}
+                highlight={activeKeys?.includes(span.key) ? span.color.tint : undefined}
                 onPress={onPressSpan ? () => onPressSpan(span) : undefined}
               >
                 {` ${span.label} `}

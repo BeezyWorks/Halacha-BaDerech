@@ -11,10 +11,12 @@ import type { Typography } from '../reader/useTypography'
 import { commentWords, mbWords } from '../words'
 import type { Panel } from './panels'
 
-/** The comment being read: tapped in the text (`text`) or in a panel (`panel`). `n` makes a repeat tap new. */
+/**
+ * The comments being read: tapped in the text (`text`; every work on that
+ * dibur hamaschil) or in a panel (`panel`; that one). `n` makes a repeat tap new.
+ */
 export interface Focus {
-  key: string
-  work: string
+  comments: { key: string; work: string }[]
   seif: number
   from: 'text' | 'panel'
   n: number
@@ -145,11 +147,14 @@ export const PagePanel = React.memo(function PagePanel({
     return [...by.entries()].sort((a, b) => a[0] - b[0])
   }, [work, comments])
 
-  const mine = focus && focus.work === work ? focus : undefined
+  const hit = focus?.comments.find((c) => c.work === work)
+  const mine = focus && hit ? { ...focus, key: hit.key } : undefined
 
   // A marker tapped in the text for a work on another tab: switch to it.
   useEffect(() => {
-    if (focus?.from === 'text' && focus.work !== work && panel.works.includes(focus.work)) setTab(focus.work)
+    if (focus?.from !== 'text' || hit) return
+    const other = focus.comments.find((c) => panel.works.includes(c.work))
+    if (other) setTab(other.work)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per tap
   }, [focus?.n])
 

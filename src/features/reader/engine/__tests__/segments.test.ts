@@ -134,4 +134,14 @@ describe('buildRuns', () => {
       ['ט', true, false],
     ])
   })
+
+  it('keeps the other spans on a shared dibur hamaschil in `also`', () => {
+    const color = { text: 'x', tint: 'y' } as never
+    const a = { key: 'mb/1/1', work: 'mb', sk: 1, start: 0, end: 3, label: 'א', color, order: 0 }
+    const b = { key: 'ma/1/1', work: 'ma', sk: 1, start: 0, end: 3, label: 'א', color, order: 1 }
+    const runs = buildRuns('אבג דהו', [], [a, b])
+    expect(runs[0].span).toBe(a)
+    expect(runs[0].also).toEqual([b])
+    expect(runs[1].also).toBeUndefined()
+  })
 })
