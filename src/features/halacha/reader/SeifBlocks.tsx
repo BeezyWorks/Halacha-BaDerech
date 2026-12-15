@@ -16,10 +16,8 @@ export interface BlockProps {
   sefer: string
   siman: number
   groups: CommentGroup<Comment>[]
-  marginaliaOpen: boolean
-  onToggleMarginalia: (seif: number) => void
-  /** Tapping the seif's letter: its actions. */
-  onOpenSeif: (seif: number) => void
+  /** Opens the seif viewer at the seif: its letter, its summary, or (`keys`) a dibur hamaschil in it. */
+  onOpenSeif: (seif: number, keys?: string[]) => void
   english: boolean
   marked: boolean
   selected: boolean
@@ -64,8 +62,6 @@ export const SeifBlock = React.memo(function SeifBlock({
   enabled,
   comments,
   groups,
-  marginaliaOpen,
-  onToggleMarginalia,
   onOpenSeif,
   english,
   marked,
@@ -89,18 +85,12 @@ export const SeifBlock = React.memo(function SeifBlock({
         hagahInRashi={typography.rashi}
         hagahTypeface={typography.commentaryTypeface}
         onPressLabel={() => onOpenSeif(unit.n)}
-        onPressSpan={() => !marginaliaOpen && onToggleMarginalia(unit.n)}
+        onPressSpan={(span) => onOpenSeif(unit.n, [span.key])}
+        onPressSpans={(spans) => onOpenSeif(unit.n, spans.map((sp) => sp.key))}
         words={seifWords('reader', sefer, siman, unit.n)}
       />
       {english && unit.en ? <EnglishText text={unit.en} rule={ENGLISH_RULE} /> : null}
-      <Marginalia
-        sefer={sefer}
-        siman={siman}
-        groups={groups}
-        open={marginaliaOpen}
-        onToggle={() => onToggleMarginalia(unit.n)}
-        typography={typography}
-      />
+      <Marginalia groups={groups} onOpen={() => onOpenSeif(unit.n)} typography={typography} />
     </SeifFrame>
   )
 })
@@ -116,8 +106,6 @@ export const MbSeifBlock = React.memo(function MbSeifBlock({
   base,
   seifimKatanim,
   groups,
-  marginaliaOpen,
-  onToggleMarginalia,
   onOpenSeif,
   onPressSk,
   english,
@@ -153,14 +141,7 @@ export const MbSeifBlock = React.memo(function MbSeifBlock({
           {english && sk.en ? <EnglishText text={sk.en} rule={ENGLISH_RULE} /> : null}
         </Stack>
       ))}
-      <Marginalia
-        sefer={sefer}
-        siman={siman}
-        groups={groups}
-        open={marginaliaOpen}
-        onToggle={() => onToggleMarginalia(base.n)}
-        typography={typography}
-      />
+      <Marginalia groups={groups} onOpen={() => onOpenSeif(base.n)} typography={typography} />
     </SeifFrame>
   )
 })

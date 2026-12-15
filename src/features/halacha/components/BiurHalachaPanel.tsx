@@ -1,7 +1,6 @@
-import { Stack, Text, formatGematriya } from '@beezyworks/design'
+import { Stack, formatGematriya } from '@beezyworks/design'
 import React, { useMemo } from 'react'
 
-import { NoteInlineEditor } from '../../notes/components/NoteInlineEditor'
 import { CommentaryPanel } from '../../reader/components/CommentaryPanel'
 import { groupComments } from '../../reader/engine/commentary'
 import { workColor, WORK_ORDER } from '../colors'
@@ -16,17 +15,15 @@ interface BiurHalachaPanelProps {
   seif: number
   /** The seif katan that was tapped; pinned on top. Defaults to the seif's own text. */
   sk?: number
+  /** Room under the last comment for the floating note bar. */
+  bottomInset?: number
 }
 
 const ENABLED = new Set(['biurHalacha'])
 const nameOf = (work: string) => worksById[work]?.he ?? work
 
-/** The Mishna Berura's panel for one seif: what was tapped pinned on top, the seif's Biur Halacha, notes. */
-export function BiurHalachaPanel({ bundle, seif, sk }: BiurHalachaPanelProps) {
-  const location = useMemo(
-    () => ({ sefer: bundle.sefer, siman: bundle.siman, seif }),
-    [bundle.sefer, bundle.siman, seif],
-  )
+/** The Mishna Berura's page of the seif viewer: what was tapped pinned on top, then the seif's Biur Halacha. */
+export function BiurHalachaPanel({ bundle, seif, sk, bottomInset }: BiurHalachaPanelProps) {
   const groups = useMemo(
     () => groupComments(bundle.commentary, seif, WORK_ORDER, ENABLED, workColor),
     [bundle.commentary, seif],
@@ -40,6 +37,7 @@ export function BiurHalachaPanel({ bundle, seif, sk }: BiurHalachaPanelProps) {
     <CommentaryPanel
       groups={groups}
       nameOf={nameOf}
+      bottomInset={bottomInset}
       emptyText="אין ביאור הלכה על סעיף זה"
       wordsFor={(work, c) => commentWords('sheet', bundle.sefer, bundle.siman, work, c)}
       renderTop={() => (
@@ -54,11 +52,6 @@ export function BiurHalachaPanel({ bundle, seif, sk }: BiurHalachaPanelProps) {
           ))}
         </Stack>
       )}
-    >
-      <Stack gap="xs">
-        <Text variant="sectionHeader">My notes</Text>
-        <NoteInlineEditor location={location} />
-      </Stack>
-    </CommentaryPanel>
+    />
   )
 }

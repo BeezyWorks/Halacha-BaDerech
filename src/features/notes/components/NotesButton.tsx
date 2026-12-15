@@ -5,11 +5,11 @@ import { glassIcon } from '@/components/GlassPill'
 import { useSheet } from '../../sheet/SheetRoot'
 import { type SeifLocation, sameLocation } from '../../halacha/types'
 import { useNotesStore } from '../store/notesStore'
-import { NoteInlineEditor } from './NoteInlineEditor'
+import { SeifNoteBar } from './SeifNoteBar'
 
 /**
  * Opens the notes on one seif in the sheet (a side panel on wide screens):
- * the ones written and a field for another. Tinted while the seif has any.
+ * the seif's note bar, as in the phone's seif viewer. Tinted while the seif has a note.
  * `glass`: sized and tinted for a `GlassPill`.
  */
 export function NotesButton({ location, glass }: { location: SeifLocation; glass?: boolean }) {
@@ -27,7 +27,7 @@ export function NotesButton({ location, glass }: { location: SeifLocation; glass
           title: `הערות · סימן ${formatGematriya(location.siman)} סעיף ${formatGematriya(location.seif)}`,
           content: (
             <Stack padding="md">
-              <NoteInlineEditor location={location} />
+              <SeifNoteBar floating={false} location={location} />
             </Stack>
           ),
         })

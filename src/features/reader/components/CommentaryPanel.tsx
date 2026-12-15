@@ -1,5 +1,4 @@
 import {
-  Divider,
   ScrollStack,
   SemanticColor,
   SplitPane,
@@ -22,32 +21,37 @@ export interface PanelWork {
 }
 
 interface CommentaryPanelProps {
-  /** The pinned text. Call `focus(key)` to scroll to a comment (its `commentKey`). */
-  renderTop: (focus: (key: string) => void) => React.ReactNode
+  /**
+   * The pinned text. Call `focus(keys)` with the comments on what was tapped
+   * (their `commentKey`s; several works can share a dibur hamaschil): they
+   * are washed, the first scrolled to. `focused` is what is washed now.
+   */
+  renderTop: (focus: (keys: string[]) => void, focused: readonly string[]) => React.ReactNode
   groups: CommentGroup[]
   nameOf: (work: string) => string
-  /** Comment to scroll to and flash when the panel opens. */
-  initialFocus?: string
+  /** Comments to scroll to and wash when the panel opens. */
+  initialFocus?: string[]
   /** Works with comments here, to switch on or off. */
   works?: PanelWork[]
   onToggleWork?: (work: string) => void
   /** Shown when no commentary is visible. */
   emptyText?: string
-  /** Below the commentary: notes. */
-  children?: React.ReactNode
+  /** Room under the last comment, for a bar floating over the panel's bottom (the note). */
+  bottomInset?: number
   /** Makes each comment's words long-pressable for the dictionary. */
   wordsFor?: (work: string, comment: ReaderComment) => WordsTarget
 }
 
 const COMMENT_STYLE: WordStyle = { content: true, secondary: true }
 
-const FLASH_MS = 1800
+const NO_KEYS: string[] = []
 
 /**
  * The commentary panel: the unit's text pinned on top (resizable, like the
  * pasuk panel), then each work's comments under a heading in the work's
- * color, then whatever the app adds (notes). One engine for any app: it only
- * knows groups of comments.
+ * color. Tapping the text washes the comments on it until the next tap; when
+ * several works speak on it, a row of them under the divider jumps between
+ * them. One engine for any app: it only knows groups of comments.
  */
 export function CommentaryPanel({
   renderTop,
@@ -57,38 +61,89 @@ export function CommentaryPanel({
   works,
   onToggleWork,
   emptyText,
-  children,
+  bottomInset,
   wordsFor,
 }: CommentaryPanelProps) {
   const paneRatio = usePreferencesStore((s) => s.seifPaneRatio)
   const setPaneRatio = usePreferencesStore((s) => s.setSeifPaneRatio)
   const { scrollRef, register, scrollToKeys } = useScrollRegistry()
-  const [flash, setFlash] = useState<string | undefined>(initialFocus)
-  const flashTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const [focused, setFocused] = useState<string[]>(initialFocus ?? NO_KEYS)
 
-  const focus = useCallback(
+  const scrollTo = useCallback(
     (key: string) => {
-      setFlash(key)
-      clearTimeout(flashTimer.current)
-      flashTimer.current = setTimeout(() => setFlash(undefined), FLASH_MS)
-      // Layouts of a freshly opened sheet settle a moment after mount.
-      const work = key.split('/')[0]
-      const go = () => scrollToKeys([`group:${work}`, key])
-      if (!go()) setTimeout(go, 150)
-      else setTimeout(go, 350)
+      // Layouts of a freshly opened page settle a moment after mount: retry, then once more.
+      const keys = [`group:${key.split('/')[0]}`, key]
+      let tries = 0
+      let hits = scrollToKeys(keys) ? 1 : 0
+      const timer = setInterval(() => {
+        tries++
+        if (scrollToKeys(keys)) hits++
+        if (hits >= 2 || tries > 12) clearInterval(timer)
+      }, 150)
+      return () => clearInterval(timer)
     },
     [scrollToKeys],
   )
+  const cancel = useRef<() => void>(undefined)
+  const focus = useCallback(
+    (keys: string[]) => {
+      setFocused(keys)
+      cancel.current?.()
+      cancel.current = keys[0] ? scrollTo(keys[0]) : undefined
+    },
+    [scrollTo],
+  )
+  const jump = useCallback(
+    (key: string) => {
+      cancel.current?.()
+      cancel.current = scrollTo(key)
+    },
+    [scrollTo],
+  )
 
   useEffect(() => {
-    if (initialFocus) focus(initialFocus)
-    return () => clearTimeout(flashTimer.current)
+    if (initialFocus?.[0]) cancel.current = scrollTo(initialFocus[0])
+    return () => cancel.current?.()
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only on open
   }, [])
 
+  // A shared dibur hamaschil: its works, to jump between.
+  const shared = focused.length > 1 ? focused : NO_KEYS
+
   return (
     <Stack fill>
-      <SplitPane ratio={paneRatio} onRatioChange={setPaneRatio} top={renderTop(focus)}>
+      <SplitPane ratio={paneRatio} onRatioChange={setPaneRatio} top={renderTop(focus, focused)}>
+        {shared.length ? (
+          <Stack
+            direction="rowReverse"
+            wrap
+            align="center"
+            gap="sm"
+            paddingHorizontal="md"
+            paddingVertical="sm"
+            borderBottomWidth="hairline"
+            borderColor={SemanticColor.BorderDefault}
+          >
+            {shared.map((key) => {
+              const work = key.split('/')[0]
+              const color = groups.find((g) => g.work === work)?.color
+              return (
+                <Touchable
+                  key={key}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Go to ${nameOf(work)}`}
+                  onPress={() => jump(key)}
+                >
+                  <Stack paddingHorizontal="md" paddingVertical="xs" radius="full" background={color?.tint}>
+                    <Text variant="label" bold color={color?.text}>
+                      {nameOf(work)}
+                    </Text>
+                  </Stack>
+                </Touchable>
+              )
+            })}
+          </Stack>
+        ) : null}
         <ScrollStack scrollRef={scrollRef} grow padding="md" gap="lg">
           {works && works.length > 0 && onToggleWork ? (
             <Stack direction="rowReverse" wrap gap="sm">
@@ -136,7 +191,7 @@ export function CommentaryPanel({
                     key={key}
                     padding="xs"
                     radius="sm"
-                    background={flash === key ? group.color.tint : undefined}
+                    background={focused.includes(key) ? group.color.tint : undefined}
                     onLayout={(e) => register(key, e.nativeEvent.layout.y)}
                   >
                     <Text content secondary>
@@ -162,12 +217,7 @@ export function CommentaryPanel({
             </Text>
           ) : null}
 
-          {children ? (
-            <>
-              <Divider />
-              {children}
-            </>
-          ) : null}
+          {bottomInset ? <Stack height={bottomInset} /> : null}
         </ScrollStack>
       </SplitPane>
     </Stack>

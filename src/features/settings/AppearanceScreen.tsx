@@ -251,11 +251,6 @@ export function AppearanceScreen() {
 
         <SettingsCard title="Display">
           <ToggleSetting title="Color the נושאי כלים letters" enabled={p.colorLetters} onSwitch={p.setColorLetters} />
-          <ToggleSetting
-            title="Always show the נושאי כלים"
-            enabled={p.openMarginalia}
-            onSwitch={p.setOpenMarginalia}
-          />
           <ToggleSetting title="ניקוד where available" enabled={p.nikud} onSwitch={p.setNikud} />
         </SettingsCard>
       </ScrollStack>

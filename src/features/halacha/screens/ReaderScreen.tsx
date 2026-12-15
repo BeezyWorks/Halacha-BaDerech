@@ -144,10 +144,8 @@ function SimanBody({
   const { enabled, comments } = useWorkSettings(bundle)
   const toggleWork = useCommentaryStore((s) => s.toggleWork)
   const typography = useTypography()
-  const openAll = usePreferencesStore((s) => s.openMarginalia)
   const setLastLocation = useHistoryStore((s) => s.setLastLocation)
   const marked = useMarkedSeifim(bundle)
-  const { selected, open } = useSeifSelection(bundle)
 
   // The units the pill steps through: the Mishna Berura is read by Orach Chaim's seifim.
   const units = isMb ? (bundle.base ?? EMPTY_UNITS) : bundle.seifim
@@ -170,18 +168,6 @@ function SimanBody({
     return map
   }, [bundle.seifim, isMb])
 
-  // Seifim whose marginalia were toggled away from the default (open all / closed).
-  const [toggled, setToggled] = useState<ReadonlySet<number>>(new Set())
-  const toggleMarginalia = useCallback(
-    (n: number) =>
-      setToggled((t) => {
-        const next = new Set(t)
-        if (!next.delete(n)) next.add(n)
-        return next
-      }),
-    [],
-  )
-
   const [current, setCurrent] = useState(initialSeif ?? seifim[0] ?? 1)
   const [gridOpen, setGridOpen] = useState(false)
 
@@ -196,6 +182,8 @@ function SimanBody({
     },
     [scrollToKeys],
   )
+  // Closing the seif viewer leaves the reader at the seif it was paged to.
+  const { selected, open } = useSeifSelection(bundle, seifim, scrollToSeif)
 
   // ?seif= / ?sk=: once laid out, scroll there (retrying while layout settles).
   useEffect(() => {
@@ -269,7 +257,7 @@ function SimanBody({
         ? () => router.replace(simanHref(sefer, prevSiman))
         : undefined
 
-  const onOpenSeif = useCallback((n: number) => open({ seif: n }), [open])
+  const onOpenSeif = useCallback((n: number, keys?: string[]) => open({ seif: n, keys }), [open])
   const onPressSk = useCallback(
     (n: number, sk: number) => scrollToKeys(['body', `seif:${n}`, `sk:${sk}`]),
     [scrollToKeys],
@@ -321,8 +309,6 @@ function SimanBody({
               sefer,
               siman,
               groups: groups.get(u.n) ?? NO_GROUPS,
-              marginaliaOpen: openAll !== toggled.has(u.n),
-              onToggleMarginalia: toggleMarginalia,
               onOpenSeif,
               english,
               marked: marked.has(u.n),

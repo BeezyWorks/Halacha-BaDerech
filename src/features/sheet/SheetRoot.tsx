@@ -3,6 +3,8 @@ import React, { createContext, useCallback, useContext, useMemo, useState } from
 
 export interface SheetConfig {
   title?: string
+  /** In place of `title`: a control for the header's middle (the seif viewer's pager pill). */
+  titleNode?: React.ReactNode
   headerRight?: React.ReactNode
   content: React.ReactNode
   /** Wrap the content in a scroller (default). Pass false when the content
@@ -99,7 +101,7 @@ export function SheetRoot({
         <Wrapper>
           {children}
           {config ? (
-            <BottomSheetModal fullScreen title={config.title} headerRight={config.headerRight}>
+            <BottomSheetModal fullScreen title={config.title} titleNode={config.titleNode} headerRight={config.headerRight}>
               {config.scroll === false ? config.content : <ScrollStack>{config.content}</ScrollStack>}
             </BottomSheetModal>
           ) : null}

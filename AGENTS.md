@@ -22,7 +22,7 @@ same conventions.
 - **State via zustand**, persisted through `src/lib/storage/zustandStorage.ts`
   (AsyncStorage → localStorage on web). Never return a freshly computed
   array/object from a store selector — select the stable slice and derive in
-  `useMemo` (see `NoteInlineEditor`).
+  `useMemo` (see `SeifNoteBar`).
 - **Navigation.** One flat root stack, as in Limud (no tabs): `/` Home,
   `/[sefer]` (a sefer's simanim under its hilchos),
   `/[sefer]/hilchos/[index]`, `/[sefer]/[siman]?seif=&sk=` the reader,
@@ -93,9 +93,20 @@ same conventions.
   no gap note). A siman with only Biur Halacha (none now) would have empty
   `seifim` and render the Orach Chaim seifim under a notice.
   Sha'ar HaTziyun is on neither Sefaria nor Wikisource in usable form.
-- Navigation is **sefer → siman → seif**. Tapping a seif opens its nosei
-  keilim in the root `SheetRoot` (DL `BottomSheetModal`: bottom sheet on
-  phones, right panel on wide web), with notes and bookmark.
+- Navigation is **sefer → siman → seif**. On phones a seif's nosei keilim are
+  read in the **seif viewer** (`halacha/viewer/`), in the root `SheetRoot`
+  (DL `BottomSheetModal`): opened by the seif's letter, its "ט״ז 2 · מ״א 1"
+  summary (`reader/Marginalia`) or a tapped dibur hamaschil, it pages between
+  the siman's seifim like the mishna app's detail (header `PagerPill` + bookmark,
+  a `ViewPager` of pages, `seifViewerStore` shared by header and pages since the
+  header is captured when shown). A page is the seif pinned in a `SplitPane`
+  over its nosei keilim (`SeifPanel`; the Biur Halacha, `BiurHalachaPanel`, in the
+  Mishna Berura), with the seif's note in a floating DL `NoteBar`
+  (`notes/SeifNoteBar`, one note per seif: `setSeifNote`). Tapping a dibur
+  hamaschil in the pinned seif washes every work on it (`Run.also`, as on the
+  tablet page) and scrolls to the first; when several share it, a row of them
+  under the divider jumps between them (`CommentaryPanel`). Closing leaves the
+  reader at the seif paged to. The nosei keilim no longer open inline.
 - Locations are `{ sefer, siman, seif }` (`features/halacha/types.ts`;
   `sefer` is one of `oc | yd | eh | cm | mb | kitzur`). Bookmarks, notes
   and history all attach to a `SeifLocation`.
@@ -112,9 +123,9 @@ same conventions.
   chelek where that work has it.
 - Reader (`halacha/screens/ReaderScreen.tsx`, `halacha/reader/`): work switch,
   layer chips (English is stored as the pseudo-work `english` in the
-  commentary store), seifim with hairline dividers and inline nosei keilim,
-  seif letter → the seif sheet, a floating siman/seif pill with a seif grid and
-  siman picker. Appearance settings live in `preferencesStore` (v2: theme as in
+  commentary store), seifim with hairline dividers, each with its nosei keilim's
+  summary, the seif viewer from a seif (above), a floating siman/seif pill with a
+  seif grid and siman picker. Appearance settings live in `preferencesStore` (v3: theme as in
   Siddur, Hebrew/commentary/English type, display toggles).
 - **Tablet page** (`screens/ReaderRoute` → `PageReaderScreen`, `halacha/page/`): at >= 700pt a
   Shulchan Aruch siman opens as a page: the text in the middle, each enabled mefaresh in its own
@@ -127,7 +138,7 @@ same conventions.
   switch is only שו״ע / ערוה״ש there. The siman/seif pill is in the header, and the current
   seif's notes and bookmark share one glass pill (`components/GlassPill`, as the DL `Header`
   groups its actions) beside Appearance; notes open in the sheet
-  (`notes/components/NotesButton`). There is no seif sheet. Panels scroll on their own and
+  (`notes/components/NotesButton`). There is no seif viewer here. Panels scroll on their own and
   follow the seif at the reading line; a marker in the text scrolls its panel to the comment, a
   comment washes its DH in the text. Kitzur and Aruch HaShulchan keep the reading column.
 - **Offline.** Native apps work fully offline: `pnpm pack:native`
@@ -154,10 +165,10 @@ same conventions.
 Long-press a word (web: hold or right-click) for the shared `@beezyworks/dictionary` card (git
 submodule `packages/dictionary`, BeezyWorks/dictionary; Mikros BaDerech and the mishna app use it too).
 A small card shows the gloss, and "More" opens the full entry. Both open in `SheetRoot`'s overlay, over
-the seif sheet if one is open. `features/dictionary/DictionaryRoot` wraps the app and its sheets
+the seif viewer if one is open. `features/dictionary/DictionaryRoot` wraps the app and its sheets
 (`SheetRoot Wrapper`). The reader engine's `Words` splits text into long-pressable spans by the
 package's token rule; `UnitText`, `CommentaryPanel` (`wordsFor`), `MishnaBeruraSeifKatan` and
-`Marginalia` take a `WordsTarget` from `halacha/words.ts`: a scope unique per rendered copy, a
+`PagePanel` take a `WordsTarget` from `halacha/words.ts`: a scope unique per rendered copy, a
 Sefaria ref (must be a real title, or Sefaria returns nothing) and a Hebrew label. **Online only**:
 the texts are unpointed and the shared lexicon is keyed by pointed forms, so lookups go to
 Sefaria's live dictionaries. Offline, the card says nothing was found.

@@ -52,8 +52,6 @@ interface PreferencesState {
   commentaryTypeface: Typeface
   /** English: its own size and line height. */
   english: { size: number; leading: number }
-  /** Open every seif's nosei keilim under it, instead of one tap each. */
-  openMarginalia: boolean
   /** Color each nosei keilim's letters and spans in its own color. */
   colorLetters: boolean
   /** Show nikud where the text has it (the Kitzur). */
@@ -73,7 +71,6 @@ interface PreferencesState {
   setCommentaryTypeface: (value: Typeface) => void
   setEnglishSize: (value: number) => void
   setEnglishLeading: (value: number) => void
-  setOpenMarginalia: (value: boolean) => void
   setColorLetters: (value: boolean) => void
   setNikud: (value: boolean) => void
   setHomeShelf: (value: string) => void
@@ -81,7 +78,10 @@ interface PreferencesState {
   setSeifPaneRatio: (ratio: number) => void
 }
 
-/** Version 1 stored `colorScheme: 'system' | 'light' | 'sepia' | 'dark'`. */
+/**
+ * Version 1 stored `colorScheme: 'system' | 'light' | 'sepia' | 'dark'`; version 2 had
+ * `openMarginalia` (the nosei keilim opened inline under each seif, now read in the seif viewer).
+ */
 function migrate(persisted: unknown, version: number) {
   const state = (persisted ?? {}) as Record<string, unknown>
   if (version < 2) {
@@ -95,6 +95,7 @@ function migrate(persisted: unknown, version: number) {
     delete state.colorScheme
     delete state.navRailCollapsed
   }
+  if (version < 3) delete state.openMarginalia
   return state
 }
 
@@ -109,7 +110,6 @@ export const usePreferencesStore = create<PreferencesState>()(
       },
       commentaryTypeface: Typeface.FrankRuhlLibre,
       english: { size: DEFAULT_ENGLISH_SIZE, leading: DEFAULT_ENGLISH_LEADING },
-      openMarginalia: false,
       colorLetters: true,
       nikud: true,
       homeShelf: 'oc',
@@ -132,7 +132,6 @@ export const usePreferencesStore = create<PreferencesState>()(
         set((s) => ({
           english: { ...s.english, leading: clamp(tenth(leading), LEADING_MIN, LEADING_MAX) },
         })),
-      setOpenMarginalia: (openMarginalia) => set({ openMarginalia }),
       setColorLetters: (colorLetters) => set({ colorLetters }),
       setNikud: (nikud) => set({ nikud }),
       setHomeShelf: (homeShelf) => set({ homeShelf }),
@@ -142,7 +141,7 @@ export const usePreferencesStore = create<PreferencesState>()(
     {
       name: 'halacha-preferences',
       storage: zustandStorage,
-      version: 2,
+      version: 3,
       migrate: migrate as never,
     },
   ),

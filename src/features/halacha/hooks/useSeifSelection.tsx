@@ -1,57 +1,41 @@
-import { formatGematriya } from '@beezyworks/design'
-import React, { useCallback, useState } from 'react'
+import React, { useCallback } from 'react'
 
-import { BookmarkButton } from '../../bookmarks/components/BookmarkButton'
-import { useHistoryStore } from '../../history/store/historyStore'
 import { useSheet } from '../../sheet/SheetRoot'
 import type { SimanBundle } from '../content/types'
-import { BiurHalachaPanel } from '../components/BiurHalachaPanel'
-import { SeifPanel } from '../components/SeifPanel'
+import { SeifViewer, SeifViewerActions, SeifViewerTitle } from '../viewer/SeifViewer'
+import { type SeifFocus, useSeifViewerStore } from '../viewer/seifViewerStore'
 
-/** What opens in the panel: a seif, optionally scrolled to one of its comments (a `commentKey`). */
-export interface SeifTarget {
-  seif: number
-  focus?: string
-  /** MB only: the seif katan that was tapped, pinned at the top of the panel. */
-  sk?: number
-}
-
-/** Tap-a-seif → open its panel in the root sheet, marking the seif until the panel closes. */
-export function useSeifSelection(bundle: SimanBundle | undefined) {
+/**
+ * Opens the seif viewer in the root sheet at a seif (and what was tapped in
+ * it), paging between `seifim`. `selected` is the seif it shows, marked in
+ * the reader; on closing, `onClosed` gets the seif it was left on.
+ */
+export function useSeifSelection(
+  bundle: SimanBundle | undefined,
+  seifim: number[],
+  onClosed?: (seif: number) => void,
+) {
   const sheet = useSheet()
-  const setLastLocation = useHistoryStore((s) => s.setLastLocation)
-  const [selected, setSelected] = useState<number | null>(null)
+  const selected = useSeifViewerStore((s) => (s.bundle && s.bundle === bundle ? (s.seifim[s.index] ?? null) : null))
 
   const open = useCallback(
-    (target: SeifTarget) => {
+    (focus: SeifFocus) => {
       if (!bundle) return
-      const location = { sefer: bundle.sefer, siman: bundle.siman, seif: target.seif }
-      setSelected(target.seif)
-      setLastLocation(location)
+      useSeifViewerStore.getState().open(bundle, seifim, focus)
       sheet.show({
-        title: `סימן ${formatGematriya(bundle.siman)} סעיף ${formatGematriya(target.seif)}`,
-        headerRight: <BookmarkButton location={location} />,
-        content:
-          bundle.sefer === 'mb' ? (
-            <BiurHalachaPanel
-              key={`${target.seif}/${target.sk}`}
-              bundle={bundle}
-              seif={target.seif}
-              sk={target.sk}
-            />
-          ) : (
-            <SeifPanel
-              key={`${target.seif}/${target.focus}`}
-              bundle={bundle}
-              seif={target.seif}
-              focus={target.focus}
-            />
-          ),
+        titleNode: <SeifViewerTitle />,
+        headerRight: <SeifViewerActions />,
+        content: <SeifViewer />,
         scroll: false,
-        onClosed: () => setSelected(null),
+        onClosed: () => {
+          const { seifim: pages, index } = useSeifViewerStore.getState()
+          const seif = pages[index]
+          useSeifViewerStore.getState().close()
+          if (seif !== undefined) onClosed?.(seif)
+        },
       })
     },
-    [bundle, sheet, setLastLocation],
+    [bundle, seifim, sheet, onClosed],
   )
 
   return { selected, open }
