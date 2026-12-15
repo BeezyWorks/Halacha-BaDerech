@@ -1,3 +1,10 @@
+# [1.6.0](https://github.com/BeezyWorks/Halacha-BaDerech/compare/v1.5.0...v1.6.0) (2026-12-15)
+
+
+### Features
+
+* **account:** sign in and sync notes, bookmarks, history and appearance settings ([f3a80c6](https://github.com/BeezyWorks/Halacha-BaDerech/commit/f3a80c651a8cf00d45fa15d5063bdac63abf945b))
+
 # [1.5.0](https://github.com/BeezyWorks/Halacha-BaDerech/compare/v1.4.0...v1.5.0) (2026-12-15)
 
 
