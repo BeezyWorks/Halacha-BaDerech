@@ -1,3 +1,20 @@
+# [1.5.0](https://github.com/BeezyWorks/Halacha-BaDerech/compare/v1.4.0...v1.5.0) (2026-12-15)
+
+
+### Bug Fixes
+
+* **notes:** lift the seif note editor fully above the keyboard on iphone ([2a14328](https://github.com/BeezyWorks/Halacha-BaDerech/commit/2a143286aac4c0e9cb128ceddbda010d07cf8447))
+* **settings:** preview the text as the reader draws it and drop the colored-letters toggle ([7653ec7](https://github.com/BeezyWorks/Halacha-BaDerech/commit/7653ec71e5296e952eba35c0019ceb41cc3a6612))
+* **share:** link native shares to halacha.baderech.app ([90934c9](https://github.com/BeezyWorks/Halacha-BaDerech/commit/90934c92b72bd2de17cb7c537344e1e3260ee32b))
+
+
+### Features
+
+* **feedback:** report an issue from the reader's overflow menu and the word card, as in siddur ([929cf39](https://github.com/BeezyWorks/Halacha-BaDerech/commit/929cf3931a3872a962999852a641554be8abf7a3))
+* **reader:** read the mishna berura and biur halacha as nosei keilim of orach chaim on phones ([8fcf68b](https://github.com/BeezyWorks/Halacha-BaDerech/commit/8fcf68b076eb0bffe2b622c539ae45275e992a2b))
+* **search:** find hilchos by english name or transliteration and list a siman number in every sefer ([946308c](https://github.com/BeezyWorks/Halacha-BaDerech/commit/946308ce67ccb8022abe2a73662a85a827397f87))
+* **share:** share a seif's link and qr code with the app's logo ([2b137df](https://github.com/BeezyWorks/Halacha-BaDerech/commit/2b137dfd9ec864a068ecfc41f900235d7f234569))
+
 # [1.4.0](https://github.com/BeezyWorks/Halacha-BaDerech/compare/v1.3.0...v1.4.0) (2026-12-15)
 
 
