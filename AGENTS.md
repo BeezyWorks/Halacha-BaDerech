@@ -116,6 +116,15 @@ same conventions.
   seif letter → the seif sheet, a floating siman/seif pill with a seif grid and
   siman picker. Appearance settings live in `preferencesStore` (v2: theme as in
   Siddur, Hebrew/commentary/English type, display toggles).
+- **Tablet page** (`screens/ReaderRoute` → `PageReaderScreen`, `halacha/page/`): at >= 700pt
+  a Shulchan Aruch siman opens as a page: the text in the middle, the enabled nosei keilim in
+  panels, each work in a fixed home per chelek (`page/panels.ts`: flanks beside the text at
+  >= 1000pt, a band of up to 3 columns below; a closed panel's room goes to the others). The
+  MB and Biur Halacha are panels on Orach Chaim (`page/pageData.mergePage` adds the MB bundle's
+  anchors and seifim katanim as comments), so the switch is only שו״ע / ערוה״ש there. Panels
+  scroll on their own and follow the seif at the reading line; a marker in the text scrolls its
+  panel to the comment, a comment washes its DH in the text. Kitzur and Aruch HaShulchan keep
+  the reading column.
 - **Offline.** Native apps work fully offline: `pnpm pack:native`
   (`scripts/pack-native.mjs`) packs public/content into one SQLite file per
   sefer in `assets/content/*.db` (plus `common.db`), zlib-compressed JSON
