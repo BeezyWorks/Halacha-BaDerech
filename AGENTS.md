@@ -27,8 +27,8 @@ same conventions.
   `/[sefer]` (a sefer's simanim under its hilchos),
   `/[sefer]/hilchos/[index]`, `/[sefer]/[siman]?seif=&sk=` the reader,
   `/search` (fades in over Home), `/appearance` (slides up), `/saved`,
-  `/settings`. Not native full-screen modals: those got no top safe-area
-  inset. The reader's work switch (שו״ע / ערוה״ש) changes the route's params
+  `/settings`, `/account/sign-in`, `/account/callback`. Not native
+  full-screen modals: those got no top safe-area inset. The reader's work switch (שו״ע / ערוה״ש) changes the route's params
   in place instead of navigating.
   Old tab URLs (`/shulchan-aruch/...`, `/mishna-berura/...`) redirect.
 - **No nested pressables.** RN Web renders `Pressable` as `<button>`;
@@ -169,7 +169,22 @@ same conventions.
   (download on web, share sheet on iOS). Links are `/<sefer>/<siman>?seif=` on the page's origin
   on web and `SITE_URL` (`EXPO_PUBLIC_SITE_URL`) on native. From the seif viewer's pill
   (`ShareButton`, over the viewer) and the reader's overflow menu.
-- No progress tracking (deliberately).
+- No progress tracking (deliberately); the reading history (Continue card, recent places) is the
+  closest thing, and it syncs.
+- **Accounts and sync** (`features/account`, ported from Limud BaDerech): the shared BeezyWorks
+  Accounts service (`auth.baderech.app`, repo BeezyWorksAccounts; its README is the contract),
+  Apple (system sheet on iOS), Google and email + password. Bearer token in Keychain/Keystore
+  (native) or localStorage (web). The account card heads Settings; `/account/sign-in` and
+  `/account/callback` are the routes; `AccountHost` (in `SheetRoot`) restores the session.
+  One JSON doc in the account's `/api/data/halacha` record (`services/snapshot.ts`): history
+  (last place + recent, timed by `at`), bookmarks (keyed by location, so one seif bookmarked on
+  two devices is one bookmark), notes (by id), nosei keilim per sefer, and appearance settings
+  (theme, content type, commentary face, English, nikud, Rema in Rashi, work per chelek). The
+  Home tab and the seif panel split stay on the device. Every exchange is a three-way merge
+  (`services/merge.ts`, Jest-tested) against the last agreed record. To sync a new field, add it to
+  `SyncDoc`, `snapshot.ts` and `merge.ts`; bump `SYNC_DOC_VERSION` only for breaking shape changes.
+  The service must list `halachabaderech://` and `https://halacha.baderech.app` in
+  `TRUSTED_ORIGINS` and `com.beezyworks.halachabaderech` in `APPLE_APP_BUNDLE_IDS`.
 - The app is free/non-commercial, so CC-BY-NC versions are allowed;
   publisher-copyright versions never are.
 

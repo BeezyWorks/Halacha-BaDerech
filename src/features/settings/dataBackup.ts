@@ -72,7 +72,7 @@ function dataOf(state: object): Plain {
  * type — so a hand-edited or older/newer file can't inject unknown or
  * wrongly-typed settings.
  */
-function pickKnown(current: Plain, incoming: unknown): Plain {
+export function pickKnown(current: Plain, incoming: unknown): Plain {
   if (!isPlain(incoming)) return {}
   const out: Plain = {}
   for (const [key, cur] of Object.entries(current)) {

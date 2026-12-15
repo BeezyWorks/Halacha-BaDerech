@@ -21,9 +21,10 @@ describe('recent locations', () => {
     open(1)
     open(2)
     open(1)
+    // Each place carries when it was opened, so sync can keep the newest.
     expect(useHistoryStore.getState().recentLocations).toEqual([
-      { sefer: 'oc', siman: 1, seif: 1 },
-      { sefer: 'oc', siman: 2, seif: 1 },
+      { sefer: 'oc', siman: 1, seif: 1, at: expect.any(Number) },
+      { sefer: 'oc', siman: 2, seif: 1, at: expect.any(Number) },
     ])
   })
 })

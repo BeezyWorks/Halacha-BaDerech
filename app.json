@@ -11,6 +11,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.beezyworks.halachabaderech",
       "appleTeamId": "AB366ZP245",
+      "usesAppleSignIn": true,
       "config": {
         "usesNonExemptEncryption": false
       }
@@ -33,6 +34,9 @@
       "./plugins/with-scene-lifecycle",
       "expo-router",
       "expo-font",
+      "expo-secure-store",
+      "expo-web-browser",
+      "expo-apple-authentication",
       [
         "expo-splash-screen",
         {

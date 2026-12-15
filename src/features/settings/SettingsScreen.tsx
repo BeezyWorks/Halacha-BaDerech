@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router'
 import React from 'react'
 
 import { PageLayout } from '@/components/PageLayout'
+import { AccountDetail } from '@/features/account/components/AccountDetail'
 import { DataSettings } from './components/DataSettings'
 import { NoseiKeilimSettings } from './components/NoseiKeilimSettings'
 import { seferById } from '../halacha/data/catalog'
@@ -20,6 +21,8 @@ export function SettingsScreen() {
 
   return (
     <PageLayout title="Settings" compact>
+      <AccountDetail />
+
       <SettingsCard>
         <ListRow title="Appearance" showChevron isLast onPress={() => router.push('/appearance')} />
       </SettingsCard>
