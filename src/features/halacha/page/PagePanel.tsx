@@ -135,11 +135,25 @@ export const PagePanel = React.memo(function PagePanel({
   onMode,
 }: PagePanelProps) {
   const { scrollRef, register, scrollToKeys } = useScrollRegistry()
+  /**
+   * Scrolls to the keys now, or as soon as they are laid out (on open, or
+   * right after a tab switch, they are not yet), and once more after that,
+   * for comments above still settling. Returns the cancel, for an effect.
+   */
+  const scrollWhenLaidOut = (keys: string[]) => {
+    let tries = 0
+    let hits = scrollToKeys(keys, 0, 8) ? 1 : 0
+    const timer = setInterval(() => {
+      tries++
+      if (scrollToKeys(keys, 0, 8)) hits++
+      if (hits >= 2 || tries > 20) clearInterval(timer)
+    }, 150)
+    return () => clearInterval(timer)
+  }
   // The last panel can hold several works: one tab at a time.
   const [tab, setTab] = useState(panel.works[0])
   const work = panel.works.includes(tab) ? tab : panel.works[0]
 
-  // Seif by seif, each work's comments on it in the panel's order.
   // The work's comments seif by seif.
   const seifim = useMemo(() => {
     const by = new Map<number, Comment[]>()
@@ -163,17 +177,14 @@ export const PagePanel = React.memo(function PagePanel({
     let target: number | undefined
     for (const [seif] of seifim) if (seif <= follow) target = seif
     if (target === undefined) return
-    const keys = mine && mine.seif === target ? [`seif:${target}`, `c:${mine.key}`] : [`seif:${target}`]
-    scrollToKeys(keys, 0, 8)
+    return scrollWhenLaidOut(mine && mine.seif === target ? [`seif:${target}`, `c:${mine.key}`] : [`seif:${target}`])
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the reading seif moves
   }, [follow, seifim])
 
-  // A marker tapped in the text: bring its comment up.
+  // A marker tapped in the text (or ?sk= on open): bring its comment up.
   useEffect(() => {
     if (mine?.from !== 'text') return
-    // Right after a tab switch the comment is not laid out yet: try again shortly.
-    if (!scrollToKeys([`seif:${mine.seif}`, `c:${mine.key}`], 0, 8))
-      setTimeout(() => scrollToKeys([`seif:${mine.seif}`, `c:${mine.key}`], 0, 8), 150)
+    return scrollWhenLaidOut([`seif:${mine.seif}`, `c:${mine.key}`])
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per tap
   }, [mine?.n, work])
 
