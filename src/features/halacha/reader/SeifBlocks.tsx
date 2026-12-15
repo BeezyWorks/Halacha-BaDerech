@@ -86,7 +86,12 @@ export const SeifBlock = React.memo(function SeifBlock({
         hagahTypeface={typography.commentaryTypeface}
         onPressLabel={() => onOpenSeif(unit.n)}
         onPressSpan={(span) => onOpenSeif(unit.n, [span.key])}
-        onPressSpans={(spans) => onOpenSeif(unit.n, spans.map((sp) => sp.key))}
+        onPressSpans={(spans) =>
+          onOpenSeif(
+            unit.n,
+            spans.map((sp) => sp.key),
+          )
+        }
         words={seifWords('reader', sefer, siman, unit.n)}
       />
       {english && unit.en ? <EnglishText text={unit.en} rule={ENGLISH_RULE} /> : null}

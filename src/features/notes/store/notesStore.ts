@@ -60,8 +60,17 @@ export const useNotesStore = create<NotesState>()(
           if (!trimmed) return note ? { notes: s.notes.filter((n) => n.id !== note.id) } : s
           const now = Date.now()
           if (note)
-            return { notes: s.notes.map((n) => (n.id === note.id ? { ...n, text: trimmed, updatedAt: now } : n)) }
-          return { notes: [{ id: generateId(), location, text: trimmed, createdAt: now, updatedAt: now }, ...s.notes] }
+            return {
+              notes: s.notes.map((n) =>
+                n.id === note.id ? { ...n, text: trimmed, updatedAt: now } : n,
+              ),
+            }
+          return {
+            notes: [
+              { id: generateId(), location, text: trimmed, createdAt: now, updatedAt: now },
+              ...s.notes,
+            ],
+          }
         }),
     }),
     { name: 'halacha-notes', storage: zustandStorage },

@@ -51,7 +51,12 @@ const NO_GROUPS: CommentGroup<Comment>[] = []
 
 /** One siman in one work: the header (back, work switch, appearance), its layers and title, its seifim, and the pill. */
 export function ReaderScreen() {
-  const params = useLocalSearchParams<{ sefer: string; siman: string; seif?: string; sk?: string }>()
+  const params = useLocalSearchParams<{
+    sefer: string
+    siman: string
+    seif?: string
+    sk?: string
+  }>()
   const sefer = params.sefer
   const siman = Number(params.siman)
   const loaded = useSiman(sefer, siman)
@@ -69,7 +74,10 @@ export function ReaderScreen() {
     if (work !== 'kitzur') setWorkFor(chelek, work)
   }, [chelek, work, setWorkFor])
 
-  const back = useCallback(() => (router.canGoBack() ? router.back() : router.replace('/')), [router])
+  const back = useCallback(
+    () => (router.canGoBack() ? router.back() : router.replace('/')),
+    [router],
+  )
 
   const works = worksOf(chelek)
   const available = useMemo(() => new Set(worksWithSiman(chelek, siman)), [chelek, siman])
@@ -90,8 +98,15 @@ export function ReaderScreen() {
                 // keep the seif where the two works share the Shulchan Aruch's seifim (שו״ע and מ״ב).
                 const last = useHistoryStore.getState().lastLocation
                 const sameSeifim = w !== 'ahs' && work !== 'ahs'
-                const seif = sameSeifim && last?.sefer === sefer && last.siman === siman ? last.seif : undefined
-                router.setParams({ sefer: seferFor(chelek, w), seif: seif ? String(seif) : undefined, sk: undefined })
+                const seif =
+                  sameSeifim && last?.sefer === sefer && last.siman === siman
+                    ? last.seif
+                    : undefined
+                router.setParams({
+                  sefer: seferFor(chelek, w),
+                  seif: seif ? String(seif) : undefined,
+                  sk: undefined,
+                })
               }}
             />
           ) : (
@@ -159,12 +174,15 @@ function SimanBody({
   )
   const groups = useMemo(() => {
     const map = new Map<number, CommentGroup<Comment>[]>()
-    for (const n of seifim) map.set(n, groupComments(bundle.commentary, n, WORK_ORDER, enabled, workColor))
+    for (const n of seifim)
+      map.set(n, groupComments(bundle.commentary, n, WORK_ORDER, enabled, workColor))
     return map
   }, [bundle.commentary, seifim, enabled])
   const bySeif = useMemo(() => {
     const map = new Map<number, Unit[]>()
-    if (isMb) for (const sk of bundle.seifim) map.set(sk.saSeif ?? 0, [...(map.get(sk.saSeif ?? 0) ?? []), sk])
+    if (isMb)
+      for (const sk of bundle.seifim)
+        map.set(sk.saSeif ?? 0, [...(map.get(sk.saSeif ?? 0) ?? []), sk])
     return map
   }, [bundle.seifim, isMb])
 
@@ -238,7 +256,10 @@ function SimanBody({
   )
   const pickSiman = useCallback(() => {
     setGridOpen(false)
-    sheet.show({ title: seferName(sefer), content: <SimanPicker sefer={sefer} siman={siman} onPick={goSiman} /> })
+    sheet.show({
+      title: seferName(sefer),
+      content: <SimanPicker sefer={sefer} siman={siman} onPick={goSiman} />,
+    })
   }, [sheet, sefer, siman, goSiman])
 
   const index = seifim.indexOf(current)
@@ -276,7 +297,11 @@ function SimanBody({
         {hasEnglish || layerWorks.length ? (
           <ChipScroller rtl gap="xs">
             {hasEnglish ? (
-              <LayerChip label="English" selected={english} onPress={() => toggleWork(sefer, ENGLISH)} />
+              <LayerChip
+                label="English"
+                selected={english}
+                onPress={() => toggleWork(sefer, ENGLISH)}
+              />
             ) : null}
             {layerWorks.map((w) => (
               <LayerChip
@@ -289,7 +314,11 @@ function SimanBody({
             ))}
           </ChipScroller>
         ) : null}
-        <Touchable accessibilityRole="button" accessibilityLabel="Choose a siman" onPress={pickSiman}>
+        <Touchable
+          accessibilityRole="button"
+          accessibilityLabel="Choose a siman"
+          onPress={pickSiman}
+        >
           <Stack gap="xs">
             <Stack direction="row" justify="end">
               <Text variant="titleLarge" bold>

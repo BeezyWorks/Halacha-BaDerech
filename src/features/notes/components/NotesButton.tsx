@@ -29,18 +29,24 @@ export function NotesButton({
     <IconButton
       {...(glass ? glassIcon : null)}
       name="note"
-      color={hasNotes ? SemanticColor.AccentPrimary : glass ? SemanticColor.TextAccent : SemanticColor.TextSecondary}
+      color={
+        hasNotes
+          ? SemanticColor.AccentPrimary
+          : glass
+            ? SemanticColor.TextAccent
+            : SemanticColor.TextSecondary
+      }
       accessibilityLabel={hasNotes ? 'Notes on this seif' : 'Add a note on this seif'}
       onPress={
         onPress ??
         (() =>
           sheet.show({
-          title: `הערות · סימן ${formatGematriya(location.siman)} סעיף ${formatGematriya(location.seif)}`,
-          content: (
-            <Stack padding="md">
-              <SeifNoteBar floating={false} location={location} />
-            </Stack>
-          ),
+            title: `הערות · סימן ${formatGematriya(location.siman)} סעיף ${formatGematriya(location.seif)}`,
+            content: (
+              <Stack padding="md">
+                <SeifNoteBar floating={false} location={location} />
+              </Stack>
+            ),
           }))
       }
     />

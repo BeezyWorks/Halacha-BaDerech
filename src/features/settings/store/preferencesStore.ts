@@ -118,16 +118,21 @@ export const usePreferencesStore = create<PreferencesState>()(
 
       setTheme: (patch) => set((s) => ({ theme: { ...s.theme, ...patch } })),
       setTypeface: (typeface) => set((s) => ({ content: { ...s.content, typeface } })),
-      setLatinTypeface: (latinTypeface) => set((s) => ({ content: { ...s.content, latinTypeface } })),
+      setLatinTypeface: (latinTypeface) =>
+        set((s) => ({ content: { ...s.content, latinTypeface } })),
       setContentSize: (size) =>
-        set((s) => ({ content: { ...s.content, size: clamp(size, FONT_SIZE_MIN, FONT_SIZE_MAX) } })),
+        set((s) => ({
+          content: { ...s.content, size: clamp(size, FONT_SIZE_MIN, FONT_SIZE_MAX) },
+        })),
       setLeading: (leading) =>
         set((s) => ({
           content: { ...s.content, leading: clamp(tenth(leading), LEADING_MIN, LEADING_MAX) },
         })),
       setCommentaryTypeface: (commentaryTypeface) => set({ commentaryTypeface }),
       setEnglishSize: (size) =>
-        set((s) => ({ english: { ...s.english, size: clamp(size, FONT_SIZE_MIN - 4, FONT_SIZE_MAX) } })),
+        set((s) => ({
+          english: { ...s.english, size: clamp(size, FONT_SIZE_MIN - 4, FONT_SIZE_MAX) },
+        })),
       setEnglishLeading: (leading) =>
         set((s) => ({
           english: { ...s.english, leading: clamp(tenth(leading), LEADING_MIN, LEADING_MAX) },
@@ -148,5 +153,7 @@ export const usePreferencesStore = create<PreferencesState>()(
 )
 
 /** The concrete mode to draw, given the device's appearance. */
-export const resolveTheme = (theme: ThemePreference, device: 'light' | 'dark' | null | undefined): ThemeMode =>
-  theme.matchSystem ? (device === 'dark' ? theme.dark : theme.light) : theme.mode
+export const resolveTheme = (
+  theme: ThemePreference,
+  device: 'light' | 'dark' | null | undefined,
+): ThemeMode => (theme.matchSystem ? (device === 'dark' ? theme.dark : theme.light) : theme.mode)

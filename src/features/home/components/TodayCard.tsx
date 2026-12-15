@@ -7,13 +7,21 @@ import { simanHref } from '@/lib/navigation/hrefs'
 import type { YomiReading } from '../yomi'
 
 /** "ד׳ טבת" (the day and month, without the year). */
-const hebrewDay = (date: Date) => new HDate(date).renderGematriya(true).split(' ').slice(0, 2).join(' ')
+const hebrewDay = (date: Date) =>
+  new HDate(date).renderGematriya(true).split(' ').slice(0, 2).join(' ')
 
 /** Today's yomi schedules (Hebcal), each a button into its reading. */
 export function TodayCard({ date, readings }: { date: Date; readings: YomiReading[] }) {
   const router = useRouter()
   return (
-    <Stack background={SemanticColor.SurfaceCard} radius="lg" padding="sm" gap="xs" shadow="card" grow>
+    <Stack
+      background={SemanticColor.SurfaceCard}
+      radius="lg"
+      padding="sm"
+      gap="xs"
+      shadow="card"
+      grow
+    >
       <Stack paddingHorizontal="xs">
         <Text variant="caption" color={SemanticColor.TextSecondary}>
           {`Today · ${hebrewDay(date)}`}

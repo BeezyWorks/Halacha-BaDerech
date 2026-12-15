@@ -103,8 +103,15 @@ export function buildRuns(text: string, marks: ReaderMark[] = [], spans: SpanAnc
   const merged: Run[] = []
   for (const run of runs) {
     const prev = merged[merged.length - 1]
-    const sameAlso = (prev?.also ?? []).map((s) => s.key).join() === (run.also ?? []).map((s) => s.key).join()
-    if (prev && prev.labels.length === 0 && prev.hagah === run.hagah && prev.span === run.span && sameAlso) {
+    const sameAlso =
+      (prev?.also ?? []).map((s) => s.key).join() === (run.also ?? []).map((s) => s.key).join()
+    if (
+      prev &&
+      prev.labels.length === 0 &&
+      prev.hagah === run.hagah &&
+      prev.span === run.span &&
+      sameAlso
+    ) {
       prev.text += run.text
       prev.labels = run.labels
     } else {

@@ -21,7 +21,9 @@ import { hebrewWords, indexForms, shardOf, unitId } from '../src/features/search
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const CONTENT = join(ROOT, 'public/content')
 const OUT = join(CONTENT, 'search')
-const catalog = JSON.parse(readFileSync(join(ROOT, 'src/features/halacha/data/catalog.json'), 'utf8'))
+const catalog = JSON.parse(
+  readFileSync(join(ROOT, 'src/features/halacha/data/catalog.json'), 'utf8'),
+)
 
 rmSync(OUT, { recursive: true, force: true })
 let files = 0

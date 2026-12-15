@@ -11,16 +11,27 @@ import type { SimanEntry } from '../search/searchSimanim'
 import { seferName } from '../types'
 import { hilchosOf, kitzurFor } from '../works'
 
-const span = ([from, to]: [number, number]) => (from === to ? gematria(from) : `${gematria(from)}–${gematria(to)}`)
+const span = ([from, to]: [number, number]) =>
+  from === to ? gematria(from) : `${gematria(from)}–${gematria(to)}`
 
 /** The Kitzur's simanim on these hilchos, as a way across. */
 function KitzurCard({ ranges }: { ranges: [number, number][] }) {
   const router = useRouter()
   return (
-    <Touchable accessibilityRole="link" onPress={() => router.push(simanHref('kitzur', ranges[0][0]))}>
+    <Touchable
+      accessibilityRole="link"
+      onPress={() => router.push(simanHref('kitzur', ranges[0][0]))}
+    >
       {/* Right to left like the siman rows under it: the book on the right, the chevron on the left. */}
       <RtlScope>
-        <Stack direction="rowReverse" align="center" gap="sm" padding="md" radius="lg" background={SemanticColor.SurfaceHighlight}>
+        <Stack
+          direction="rowReverse"
+          align="center"
+          gap="sm"
+          padding="md"
+          radius="lg"
+          background={SemanticColor.SurfaceHighlight}
+        >
           <Icon name="book-text" size={20} color={SemanticColor.TextAccent} />
           <Stack grow width={0}>
             <Text variant="label" color={SemanticColor.TextSecondary}>

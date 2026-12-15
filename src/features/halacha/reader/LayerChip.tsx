@@ -18,7 +18,12 @@ interface LayerChipProps {
 export function LayerChip({ label, color, selected, onPress }: LayerChipProps) {
   const ink = color?.text ?? SemanticColor.AccentPrimary
   return (
-    <Touchable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected }} onPress={onPress}>
+    <Touchable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ selected }}
+      onPress={onPress}
+    >
       <Stack
         direction="rowReverse"
         align="center"
@@ -28,9 +33,19 @@ export function LayerChip({ label, color, selected, onPress }: LayerChipProps) {
         minHeight={34}
         borderWidth={1}
         borderColor={selected ? ink : SemanticColor.BorderDefault}
-        background={selected ? (color?.tint ?? SemanticColor.AccentTint) : SemanticColor.SurfaceCard}
+        background={
+          selected ? (color?.tint ?? SemanticColor.AccentTint) : SemanticColor.SurfaceCard
+        }
       >
-        {color ? <Stack width={8} height={8} radius="full" background={ink} opacity={selected ? 1 : 0.35} /> : null}
+        {color ? (
+          <Stack
+            width={8}
+            height={8}
+            radius="full"
+            background={ink}
+            opacity={selected ? 1 : 0.35}
+          />
+        ) : null}
         <Text variant="label" bold={selected} color={selected ? ink : SemanticColor.TextSecondary}>
           {label}
         </Text>

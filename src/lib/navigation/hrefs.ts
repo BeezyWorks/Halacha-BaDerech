@@ -21,4 +21,7 @@ export const seferHref = (sefer: string) => ({ pathname: '/[sefer]', params: { s
 
 /** One section of a chelek: its simanim. */
 export const hilchosHref = (chelek: string, index: number) =>
-  ({ pathname: '/[sefer]/hilchos/[index]', params: { sefer: chelek, index: String(index) } }) as const
+  ({
+    pathname: '/[sefer]/hilchos/[index]',
+    params: { sefer: chelek, index: String(index) },
+  }) as const

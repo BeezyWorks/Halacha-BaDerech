@@ -44,7 +44,11 @@ export const Marginalia = React.memo(function Marginalia({
 }) {
   if (!groups.length) return null
   return (
-    <Touchable accessibilityRole="button" accessibilityLabel="Read the nosei keilim on this seif" onPress={onOpen}>
+    <Touchable
+      accessibilityRole="button"
+      accessibilityLabel="Read the nosei keilim on this seif"
+      onPress={onOpen}
+    >
       {/* Right-aligned under the Hebrew text; the chevron on its left points onward, as Hebrew reads. */}
       <Stack direction="rowReverse" align="center" gap="xs" paddingVertical="xs">
         <Summary groups={groups} colored={typography.colorLetters} />

@@ -63,7 +63,9 @@ export const UnitText = React.memo(function UnitText({
       ) : null}
       {runs.map((run, i) => {
         const covering = run.span ? [run.span, ...(run.also ?? [])] : []
-        const lit = activeKeys?.length ? covering.find((s) => activeKeys.includes(s.key)) : undefined
+        const lit = activeKeys?.length
+          ? covering.find((s) => activeKeys.includes(s.key))
+          : undefined
         const style: WordStyle = {
           content: true,
           secondary: muted || (run.hagah && !hagahInRashi),

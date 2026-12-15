@@ -16,7 +16,9 @@ export function useSeifSelection(
   onClosed?: (seif: number) => void,
 ) {
   const sheet = useSheet()
-  const selected = useSeifViewerStore((s) => (s.bundle && s.bundle === bundle ? (s.seifim[s.index] ?? null) : null))
+  const selected = useSeifViewerStore((s) =>
+    s.bundle && s.bundle === bundle ? (s.seifim[s.index] ?? null) : null,
+  )
 
   const open = useCallback(
     (focus: SeifFocus) => {

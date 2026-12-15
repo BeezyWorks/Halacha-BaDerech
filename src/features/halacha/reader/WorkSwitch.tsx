@@ -15,7 +15,13 @@ interface WorkSwitchProps {
 /** שו״ע / מ״ב / ערוה״ש, right to left: the works this chelek can be read in. */
 export function WorkSwitch({ works, available, value, onChange }: WorkSwitchProps) {
   return (
-    <Stack direction="row" padding="xs" gap="xs" radius="full" background={SemanticColor.SurfaceHighlight}>
+    <Stack
+      direction="row"
+      padding="xs"
+      gap="xs"
+      radius="full"
+      background={SemanticColor.SurfaceHighlight}
+    >
       {[...works].reverse().map((w) => {
         const on = w === value
         const has = available.has(w)
@@ -36,7 +42,11 @@ export function WorkSwitch({ works, available, value, onChange }: WorkSwitchProp
               background={on ? SemanticColor.SurfaceCard : undefined}
               shadow={on ? 'card' : undefined}
             >
-              <Text variant="label" bold={on} color={on ? SemanticColor.TextAccent : SemanticColor.TextSecondary}>
+              <Text
+                variant="label"
+                bold={on}
+                color={on ? SemanticColor.TextAccent : SemanticColor.TextSecondary}
+              >
                 {WORK_LABEL[w]}
               </Text>
             </Stack>

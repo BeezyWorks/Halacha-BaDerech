@@ -31,12 +31,21 @@ function simanRange(ref) {
 
 const out = {}
 for (const [id, title] of Object.entries(CHELAKIM)) {
-  const res = await fetch(`https://www.sefaria.org/api/v2/index/${encodeURIComponent(title.replace(/ /g, '_'))}`)
+  const res = await fetch(
+    `https://www.sefaria.org/api/v2/index/${encodeURIComponent(title.replace(/ /g, '_'))}`,
+  )
   const index = await res.json()
   out[id] = index.alts.Topic.nodes.map((node) => {
     const [from, to] = simanRange(node.wholeRef)
     return { title: node.heTitle.trim(), from, to }
   })
 }
-writeFileSync(join(ROOT, 'src/features/halacha/data/hilchos.json'), JSON.stringify(out, null, 2) + '\n')
-console.log(Object.entries(out).map(([k, v]) => `${k}: ${v.length}`).join(', '))
+writeFileSync(
+  join(ROOT, 'src/features/halacha/data/hilchos.json'),
+  JSON.stringify(out, null, 2) + '\n',
+)
+console.log(
+  Object.entries(out)
+    .map(([k, v]) => `${k}: ${v.length}`)
+    .join(', '),
+)

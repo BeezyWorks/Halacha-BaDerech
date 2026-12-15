@@ -6,7 +6,8 @@ import { gematria } from '@/features/halacha/content/parse'
 import { SHELVES, hilchosOf, shortHilchos } from '@/features/halacha/works'
 import { hilchosHref, seferHref } from '@/lib/navigation/hrefs'
 
-const range = (from: number, to: number) => (from === to ? gematria(from) : `${gematria(from)}–${gematria(to)}`)
+const range = (from: number, to: number) =>
+  from === to ? gematria(from) : `${gematria(from)}–${gematria(to)}`
 
 /** One sefer as a column: its icon and name on a gold band, its hilchos below. */
 function Column({ shelf }: { shelf: (typeof SHELVES)[number] }) {
@@ -14,8 +15,17 @@ function Column({ shelf }: { shelf: (typeof SHELVES)[number] }) {
   const hilchos = hilchosOf(shelf.id)
   return (
     <Stack background={SemanticColor.SurfaceCard} radius="lg" overflow="hidden" shadow="card">
-      <Touchable accessibilityRole="link" accessibilityLabel={`All simanim of ${shelf.name}`} onPress={() => router.push(seferHref(shelf.id))}>
-        <Stack align="center" gap="xs" paddingVertical="md" background={SemanticColor.EventMinorBorder}>
+      <Touchable
+        accessibilityRole="link"
+        accessibilityLabel={`All simanim of ${shelf.name}`}
+        onPress={() => router.push(seferHref(shelf.id))}
+      >
+        <Stack
+          align="center"
+          gap="xs"
+          paddingVertical="md"
+          background={SemanticColor.EventMinorBorder}
+        >
           <Icon name={shelf.icon} size={28} color={SemanticColor.TextPrimary} />
           <Text variant="itemHeader" bold numberOfLines={1}>
             {shelf.name}
@@ -24,7 +34,11 @@ function Column({ shelf }: { shelf: (typeof SHELVES)[number] }) {
       </Touchable>
       <Stack paddingHorizontal="md" paddingVertical="xs">
         {hilchos.map((h, i) => (
-          <Touchable key={`${h.title}/${h.from}`} accessibilityRole="link" onPress={() => router.push(hilchosHref(shelf.id, i))}>
+          <Touchable
+            key={`${h.title}/${h.from}`}
+            accessibilityRole="link"
+            onPress={() => router.push(hilchosHref(shelf.id, i))}
+          >
             <Stack
               direction="rowReverse"
               align="center"

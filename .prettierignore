@@ -4,6 +4,7 @@ dist
 web-build
 pnpm-lock.yaml
 packages/design
+packages/dictionary
 public/content
 CHANGELOG.md
 

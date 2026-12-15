@@ -11,13 +11,15 @@ import type { SimanEntry } from '../search/searchSimanim'
 import { seferName } from '../types'
 import { type Hilchos, hilchosOf } from '../works'
 
-const range = (h: Hilchos) => (h.from === h.to ? gematria(h.from) : `${gematria(h.from)}–${gematria(h.to)}`)
+const range = (h: Hilchos) =>
+  h.from === h.to ? gematria(h.from) : `${gematria(h.from)}–${gematria(h.to)}`
 
 type Item = { kind: 'heading'; h: Hilchos } | { kind: 'siman'; e: SimanEntry; last: boolean }
 
 /** The sefer's simanim under a heading per area of halacha (a siman two share goes under the first). */
 function itemsOf(entries: SimanEntry[], hilchos: Hilchos[]): Item[] {
-  if (!hilchos.length) return entries.map((e, i) => ({ kind: 'siman', e, last: i === entries.length - 1 }))
+  if (!hilchos.length)
+    return entries.map((e, i) => ({ kind: 'siman', e, last: i === entries.length - 1 }))
   const seen = new Set<number>()
   const items: Item[] = []
   for (const h of hilchos) {
@@ -42,7 +44,13 @@ export function SeferScreen() {
     (item: Item) =>
       item.kind === 'heading' ? (
         <RtlScope>
-          <Stack direction="rowReverse" align="center" justify="spaceBetween" paddingTop="lg" paddingBottom="xs">
+          <Stack
+            direction="rowReverse"
+            align="center"
+            justify="spaceBetween"
+            paddingTop="lg"
+            paddingBottom="xs"
+          >
             <Text variant="sectionHeader">{item.h.title}</Text>
             <Text variant="caption" color={SemanticColor.TextSecondary}>
               {range(item.h)}
@@ -61,7 +69,9 @@ export function SeferScreen() {
       title={seferName(sefer)}
       caption={`${count} סימנים`}
       data={items}
-      keyExtractor={(item) => (item.kind === 'heading' ? `h:${item.h.title}/${item.h.from}` : String(item.e.n))}
+      keyExtractor={(item) =>
+        item.kind === 'heading' ? `h:${item.h.title}/${item.h.from}` : String(item.e.n)
+      }
       renderItem={renderItem}
     />
   )

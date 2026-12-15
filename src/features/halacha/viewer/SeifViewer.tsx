@@ -1,4 +1,11 @@
-import { KeyboardAvoider, PagerPill, RtlScope, Stack, ViewPager, formatGematriya } from '@beezyworks/design'
+import {
+  KeyboardAvoider,
+  PagerPill,
+  RtlScope,
+  Stack,
+  ViewPager,
+  formatGematriya,
+} from '@beezyworks/design'
 import React, { useMemo } from 'react'
 
 import { GlassPill } from '@/components/GlassPill'

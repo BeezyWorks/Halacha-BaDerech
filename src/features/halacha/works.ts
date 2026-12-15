@@ -29,7 +29,10 @@ export interface Hilchos {
   to: number
 }
 
-const HILCHOS: Record<string, Hilchos[]> = { ...(hilchosData as Record<string, Hilchos[]>), kitzur: KITZUR_SECTIONS }
+const HILCHOS: Record<string, Hilchos[]> = {
+  ...(hilchosData as Record<string, Hilchos[]>),
+  kitzur: KITZUR_SECTIONS,
+}
 
 /** The chelek a sefer belongs to: the Mishna Berura and the Aruch HaShulchan follow the Shulchan Aruch's simanim. */
 export function chelekOf(sefer: string): string {
@@ -67,7 +70,11 @@ export const worksWithSiman = (chelek: string, siman: number) =>
   worksOf(chelek).filter((w) => isCovered(seferFor(chelek, w), siman))
 
 /** Where a siman of a chelek opens: the work last used there, if it has the siman; else the Shulchan Aruch. */
-export function openSefer(chelek: string, preferred: ChelekWork | undefined, siman: number): string {
+export function openSefer(
+  chelek: string,
+  preferred: ChelekWork | undefined,
+  siman: number,
+): string {
   if (chelek === 'kitzur') return 'kitzur'
   const work = preferred && isCovered(seferFor(chelek, preferred), siman) ? preferred : 'sa'
   return seferFor(chelek, work)

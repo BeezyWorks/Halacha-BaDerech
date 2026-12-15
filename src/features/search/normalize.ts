@@ -28,7 +28,12 @@ export function indexForms(word: string): string[] {
   if (word.length <= 3 || !CLITICS.has(word[0])) return forms
   const once = word.slice(1)
   forms.push(once)
-  if ((word[0] === 'ו' || word[0] === 'ש') && once.length > 3 && CLITICS.has(once[0]) && once[0] !== word[0])
+  if (
+    (word[0] === 'ו' || word[0] === 'ש') &&
+    once.length > 3 &&
+    CLITICS.has(once[0]) &&
+    once[0] !== word[0]
+  )
     forms.push(once.slice(1))
   return forms
 }

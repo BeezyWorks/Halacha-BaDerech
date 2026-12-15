@@ -1,4 +1,13 @@
-import { Icon, type IconName, ScrollStack, SemanticColor, Stack, Text, Touchable, formatGematriya } from '@beezyworks/design'
+import {
+  Icon,
+  type IconName,
+  ScrollStack,
+  SemanticColor,
+  Stack,
+  Text,
+  Touchable,
+  formatGematriya,
+} from '@beezyworks/design'
 import React, { useEffect, useMemo, useState } from 'react'
 
 import { Words, type WordStyle } from '../../reader/components/Words'
@@ -22,7 +31,8 @@ export interface Focus {
   n: number
 }
 
-export const workName = (work: string) => (work === 'mb' ? 'משנה ברורה' : (worksById[work]?.he ?? work))
+export const workName = (work: string) =>
+  work === 'mb' ? 'משנה ברורה' : (worksById[work]?.he ?? work)
 export const workAbbr = (work: string) => (work === 'mb' ? 'מ״ב' : (worksById[work]?.abbr ?? work))
 
 /** Where a panel sits: it folds away to that edge, and opens again from it. */
@@ -35,7 +45,15 @@ const FOLD: Record<PanelPlace, { close: IconName; open: IconName }> = {
   bottom: { close: 'panel-bottom-close', open: 'panel-bottom-open' },
 }
 
-function PanelButton({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
+function PanelButton({
+  icon,
+  label,
+  onPress,
+}: {
+  icon: IconName
+  label: string
+  onPress: () => void
+}) {
   return (
     <Touchable accessibilityRole="button" accessibilityLabel={label} onPress={onPress}>
       <Stack width={32} height={32} radius="full" align="center" justify="center">
@@ -89,7 +107,8 @@ const PanelComment = React.memo(function PanelComment({
     typeface: typography.rashi ? undefined : typography.commentaryTypeface,
   }
   const dh: WordStyle = { ...text, rashiScript: undefined, typeface: undefined, bold: true }
-  const words = work === 'mb' ? mbWords('page', siman, c.sk) : commentWords('page', sefer, siman, work, c)
+  const words =
+    work === 'mb' ? mbWords('page', siman, c.sk) : commentWords('page', sefer, siman, work, c)
   const press = () => onPress(work, c)
   return (
     <Stack
@@ -107,7 +126,13 @@ const PanelComment = React.memo(function PanelComment({
         ) : null}
         {c.dh ? (
           <Text {...dh} onPress={press}>
-            <Words {...words} scope={`${words.scope}:dh`} text={c.dh} style={dh} onPress={press} />{' '}
+            <Words
+              {...words}
+              scope={`${words.scope}:dh`}
+              text={c.dh}
+              style={dh}
+              onPress={press}
+            />{' '}
           </Text>
         ) : null}
         <Words {...words} text={typography.strip(c.text)} style={text} onPress={press} />
@@ -177,7 +202,9 @@ export const PagePanel = React.memo(function PagePanel({
     let target: number | undefined
     for (const [seif] of seifim) if (seif <= follow) target = seif
     if (target === undefined) return
-    return scrollWhenLaidOut(mine && mine.seif === target ? [`seif:${target}`, `c:${mine.key}`] : [`seif:${target}`])
+    return scrollWhenLaidOut(
+      mine && mine.seif === target ? [`seif:${target}`, `c:${mine.key}`] : [`seif:${target}`],
+    )
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the reading seif moves
   }, [follow, seifim])
 
@@ -192,7 +219,11 @@ export const PagePanel = React.memo(function PagePanel({
   if (mode === 'min') {
     // Folded away: a strip with the work's name that opens it again.
     return (
-      <Touchable accessibilityRole="button" accessibilityLabel={`Show ${workName(work)}`} onPress={() => onMode('normal')}>
+      <Touchable
+        accessibilityRole="button"
+        accessibilityLabel={`Show ${workName(work)}`}
+        onPress={() => onMode('normal')}
+      >
         <Stack
           direction={place === 'bottom' ? 'rowReverse' : 'column'}
           align="center"
@@ -217,8 +248,17 @@ export const PagePanel = React.memo(function PagePanel({
         <Stack grow width={0} direction="rowReverse" wrap gap="md">
           {panel.works.map((w) =>
             panel.works.length > 1 ? (
-              <Touchable key={w} accessibilityRole="button" accessibilityState={{ selected: w === work }} onPress={() => setTab(w)}>
-                <Text variant="label" bold={w === work} color={w === work ? workColor(w).text : SemanticColor.TextSecondary}>
+              <Touchable
+                key={w}
+                accessibilityRole="button"
+                accessibilityState={{ selected: w === work }}
+                onPress={() => setTab(w)}
+              >
+                <Text
+                  variant="label"
+                  bold={w === work}
+                  color={w === work ? workColor(w).text : SemanticColor.TextSecondary}
+                >
                   {workAbbr(w)}
                 </Text>
               </Touchable>
@@ -234,13 +274,21 @@ export const PagePanel = React.memo(function PagePanel({
         ) : (
           <>
             <PanelButton icon="maximize" label="Maximize the panel" onPress={() => onMode('max')} />
-            <PanelButton icon={fold.close} label="Minimize the panel" onPress={() => onMode('min')} />
+            <PanelButton
+              icon={fold.close}
+              label="Minimize the panel"
+              onPress={() => onMode('min')}
+            />
           </>
         )}
       </Stack>
       <ScrollStack scrollRef={scrollRef} padding="sm" gap="sm">
         {seifim.map(([seif, list]) => (
-          <Stack key={seif} gap="xs" onLayout={(e) => register(`seif:${seif}`, e.nativeEvent.layout.y)}>
+          <Stack
+            key={seif}
+            gap="xs"
+            onLayout={(e) => register(`seif:${seif}`, e.nativeEvent.layout.y)}
+          >
             <Text variant="caption" color={SemanticColor.TextSecondary}>
               {seif ? `סעיף ${formatGematriya(seif)}` : ''}
             </Text>

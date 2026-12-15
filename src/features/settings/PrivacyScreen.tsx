@@ -5,7 +5,6 @@ import { PageLayout } from '@/components/PageLayout'
 
 /** Public at /settings/privacy (the App Store privacy policy URL). */
 export function PrivacyScreen() {
-
   return (
     <PageLayout title="Privacy policy">
       <Text variant="body">

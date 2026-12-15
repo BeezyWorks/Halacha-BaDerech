@@ -68,7 +68,8 @@ const PREVIEW_MIDDLE = ' לעמוד בבוקר '
 const PREVIEW_SECOND = 'לעבודת בוראו'
 const PREVIEW_AFTER = ', שיהא הוא מעורר השחר. '
 const PREVIEW_HAGAH = 'הגה: ויהיה ראשית מחשבתו בקומו מיד.'
-const PREVIEW_ENGLISH = 'One should strengthen oneself like a lion to rise in the morning to serve one’s Creator.'
+const PREVIEW_ENGLISH =
+  'One should strengthen oneself like a lion to rise in the morning to serve one’s Creator.'
 
 /** Two of Orach Chaim's nosei keilim, for the preview's markers. */
 const [FIRST, SECOND] = noseiKeilimOf('oc')
@@ -108,7 +109,12 @@ function Preview() {
           {PREVIEW_SECOND}
         </Span>
         {PREVIEW_AFTER}
-        <Text content secondary={!rashi} rashiScript={rashi} typeface={rashi ? undefined : commentaryTypeface}>
+        <Text
+          content
+          secondary={!rashi}
+          rashiScript={rashi}
+          typeface={rashi ? undefined : commentaryTypeface}
+        >
           {PREVIEW_HAGAH}
         </Text>
       </Text>
@@ -250,7 +256,11 @@ export function AppearanceScreen() {
         </SettingsCard>
 
         <SettingsCard title="Display">
-          <ToggleSetting title="Color the נושאי כלים letters" enabled={p.colorLetters} onSwitch={p.setColorLetters} />
+          <ToggleSetting
+            title="Color the נושאי כלים letters"
+            enabled={p.colorLetters}
+            onSwitch={p.setColorLetters}
+          />
           <ToggleSetting title="ניקוד where available" enabled={p.nikud} onSwitch={p.setNikud} />
         </SettingsCard>
       </ScrollStack>

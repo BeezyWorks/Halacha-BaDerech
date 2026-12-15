@@ -15,6 +15,7 @@ export function ReaderRoute() {
   const { width } = useWindowDimensions()
   const chelek = chelekOf(sefer)
   // The Kitzur and the Aruch HaShulchan have no nosei keilim: they keep the reading column.
-  const page = width >= PAGE_AT && ['oc', 'yd', 'eh', 'cm'].includes(chelek) && !sefer.startsWith('ahs-')
+  const page =
+    width >= PAGE_AT && ['oc', 'yd', 'eh', 'cm'].includes(chelek) && !sefer.startsWith('ahs-')
   return page ? <PageReaderScreen /> : <ReaderScreen />
 }

@@ -23,7 +23,9 @@ export function seifRuns(
     ? visibleAnchors(
         unit,
         (work) =>
-          enabled.has(work) ? { ...workStyle(work), ...(neutral ? { color: neutral } : {}) } : undefined,
+          enabled.has(work)
+            ? { ...workStyle(work), ...(neutral ? { color: neutral } : {}) }
+            : undefined,
         (a) => comments.get(commentKey(a.work, unit.n, a.sk))?.label,
       )
     : []

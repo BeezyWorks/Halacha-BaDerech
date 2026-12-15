@@ -41,7 +41,9 @@ export function usableVersions(versions: EnglishVersion[]): EnglishVersion[] {
  * For each segment index, the English from the best version that has it there
  * (and which version that was). Segments no version translates are absent.
  */
-export function pickEnglish(versions: EnglishVersion[]): Map<number, { text: string; version: string }> {
+export function pickEnglish(
+  versions: EnglishVersion[],
+): Map<number, { text: string; version: string }> {
   const out = new Map<number, { text: string; version: string }>()
   for (const v of usableVersions(versions)) {
     const segments = Array.isArray(v.text) ? v.text : []

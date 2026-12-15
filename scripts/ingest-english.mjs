@@ -29,7 +29,9 @@ const OUT = join(ROOT, 'public/content')
 const SEFARIA = 'https://www.sefaria.org/api/'
 const PARALLEL = 6
 
-const catalog = JSON.parse(readFileSync(join(ROOT, 'src/features/halacha/data/catalog.json'), 'utf8'))
+const catalog = JSON.parse(
+  readFileSync(join(ROOT, 'src/features/halacha/data/catalog.json'), 'utf8'),
+)
 const args = process.argv.slice(2)
 const only = args.includes('--sefer') ? args[args.indexOf('--sefer') + 1].split(',') : null
 const force = args.includes('--force')
@@ -58,7 +60,9 @@ for (const sefer of catalog.sefarim) {
   // The MB's English lives under "Mishnah Berurah" by seif katan; everyone else by seif.
   const files = readdirSync(dir).filter((f) => /^\d+\.json$/.test(f))
   const used = new Map(Object.entries(sources[sefer.id]?.translation?.counts ?? {}))
-  const licenses = new Map((sources[sefer.id]?.translation?.versions ?? []).map((v) => [v.versionTitle, v]))
+  const licenses = new Map(
+    (sources[sefer.id]?.translation?.versions ?? []).map((v) => [v.versionTitle, v]),
+  )
   let next = 0
   let done = 0
   await Promise.all(
@@ -67,9 +71,16 @@ for (const sefer of catalog.sefarim) {
         const path = join(dir, files[next++])
         const bundle = JSON.parse(readFileSync(path, 'utf8'))
         if (bundle.enChecked && !force) continue
-        const res = await getJson(`${SEFARIA}v3/texts/${enc(`${sefer.sefaria} ${bundle.siman}`)}?version=english%7Call`)
+        const res = await getJson(
+          `${SEFARIA}v3/texts/${enc(`${sefer.sefaria} ${bundle.siman}`)}?version=english%7Call`,
+        )
         const picked = pickEnglish(res?.versions ?? [])
-        for (const v of res?.versions ?? []) licenses.set(v.versionTitle, { versionTitle: v.versionTitle, license: v.license, versionSource: v.versionSource })
+        for (const v of res?.versions ?? [])
+          licenses.set(v.versionTitle, {
+            versionTitle: v.versionTitle,
+            license: v.license,
+            versionSource: v.versionSource,
+          })
         for (const unit of bundle.seifim) {
           delete unit.en
           const hit = picked.get(unit.n - 1)
@@ -93,6 +104,8 @@ for (const sefer of catalog.sefarim) {
       },
     }
   }
-  console.log(`${sefer.id}: ${done} bundles; English from ${[...used].map(([t, n]) => `${t} (${n})`).join(', ') || 'nothing'}`)
+  console.log(
+    `${sefer.id}: ${done} bundles; English from ${[...used].map(([t, n]) => `${t} (${n})`).join(', ') || 'nothing'}`,
+  )
   writeFileSync(join(OUT, 'sources.json'), JSON.stringify(sources))
 }

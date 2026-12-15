@@ -55,9 +55,16 @@ export const workOrder = (chelek: string): string[] => PRIORITY[chelek] ?? []
  * siman). `flanks` false (a narrower screen) has no columns beside the text,
  * so the band fills first.
  */
-export function panelsFor(chelek: string, shown: ReadonlySet<string>, flanks: boolean): PanelLayout {
+export function panelsFor(
+  chelek: string,
+  shown: ReadonlySet<string>,
+  flanks: boolean,
+): PanelLayout {
   const order = workOrder(chelek)
-  const open = [...order.filter((w) => shown.has(w)), ...[...shown].filter((w) => !order.includes(w))]
+  const open = [
+    ...order.filter((w) => shown.has(w)),
+    ...[...shown].filter((w) => !order.includes(w)),
+  ]
   const queue = [...open]
   const right = flanks && queue.length ? { id: 'right', works: [queue.shift()!] } : undefined
   const left = flanks && queue.length ? { id: 'left', works: [queue.shift()!] } : undefined

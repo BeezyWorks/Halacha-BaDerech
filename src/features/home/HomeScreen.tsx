@@ -1,4 +1,11 @@
-import { GlassIconButton, RtlScope, Screen, ScrollStack, SearchField, Stack } from '@beezyworks/design'
+import {
+  GlassIconButton,
+  RtlScope,
+  Screen,
+  ScrollStack,
+  SearchField,
+  Stack,
+} from '@beezyworks/design'
 import { useRouter } from 'expo-router'
 import React, { useMemo } from 'react'
 import { useWindowDimensions } from 'react-native'
@@ -27,7 +34,11 @@ export function HomeScreen() {
 
   return (
     <Screen width={wide ? 'wide' : 'content'}>
-      <ScrollStack padding={wide ? 'xl' : 'md'} gap={wide ? 'xl' : 'lg'} keyboardShouldPersistTaps="handled">
+      <ScrollStack
+        padding={wide ? 'xl' : 'md'}
+        gap={wide ? 'xl' : 'lg'}
+        keyboardShouldPersistTaps="handled"
+      >
         <Stack direction="row" align="center" gap="sm">
           <Stack grow width={0}>
             <SearchField

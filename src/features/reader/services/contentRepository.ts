@@ -41,7 +41,9 @@ export function loadContent<T>(path: string): Promise<T | null> {
   let pending = cache.get(path) as Promise<T | null> | undefined
   if (!pending) {
     pending = openDb(dbFor(path))
-      .then((db) => db.getFirstAsync<{ data: Uint8Array }>('SELECT data FROM file WHERE path = ?', path))
+      .then((db) =>
+        db.getFirstAsync<{ data: Uint8Array }>('SELECT data FROM file WHERE path = ?', path),
+      )
       .then((row) => (row ? (JSON.parse(strFromU8(unzlibSync(row.data))) as T) : null))
       .catch(() => null)
     pending.then((value) => value === null && cache.delete(path))

@@ -14,13 +14,17 @@ export const queryWords = (query: string) => hebrewWords(query).filter((w) => w.
  * matched as the index holds them, with and without leading clitics, so כירה
  * finds בכירה but not מכירה.
  */
-export function matchIds(words: readonly string[], shards: ReadonlyMap<string, Shard | null>): number[] {
+export function matchIds(
+  words: readonly string[],
+  shards: ReadonlyMap<string, Shard | null>,
+): number[] {
   let result: Set<number> | undefined
   words.forEach((word, i) => {
     const shard = shards.get(shardOf(word)) ?? {}
     const ids = new Set<number>()
     if (i === words.length - 1) {
-      for (const [key, list] of Object.entries(shard)) if (key.startsWith(word)) list.forEach((id) => ids.add(id))
+      for (const [key, list] of Object.entries(shard))
+        if (key.startsWith(word)) list.forEach((id) => ids.add(id))
     } else {
       shard[word]?.forEach((id) => ids.add(id))
     }
@@ -65,5 +69,9 @@ export function snippet(text: string, words: readonly string[], width = 70): Sni
       }
     }
   }
-  return { before: plain.slice(0, width * 2), match: '', after: plain.length > width * 2 ? '…' : '' }
+  return {
+    before: plain.slice(0, width * 2),
+    match: '',
+    after: plain.length > width * 2 ? '…' : '',
+  }
 }

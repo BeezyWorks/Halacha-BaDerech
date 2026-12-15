@@ -19,8 +19,13 @@ export function parseRef(query: string): SeifLocation | undefined {
   const words = query.trim().split(/\s+/).filter(Boolean)
   const tries: [string[], number | undefined, number | undefined][] = []
   if (words.length >= 3)
-    tries.push([words.slice(0, -2), parseSimanNumber(words[words.length - 2]), parseSimanNumber(words[words.length - 1])])
-  if (words.length >= 2) tries.push([words.slice(0, -1), parseSimanNumber(words[words.length - 1]), 1])
+    tries.push([
+      words.slice(0, -2),
+      parseSimanNumber(words[words.length - 2]),
+      parseSimanNumber(words[words.length - 1]),
+    ])
+  if (words.length >= 2)
+    tries.push([words.slice(0, -1), parseSimanNumber(words[words.length - 1]), 1])
   for (const [name, siman, seif] of tries) {
     if (siman === undefined || seif === undefined) continue
     const sefer = seferNamed(name.join(' '))

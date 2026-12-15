@@ -16,7 +16,14 @@ interface ListPageProps<T> extends PageTopProps {
 
 /** `PageLayout`'s sibling for long lists: the same top, but the rows sit in a
  * virtualized `FlatList` (a siman list has up to 697 of them). */
-export function ListPage<T>({ header, empty, data, keyExtractor, renderItem, ...top }: ListPageProps<T>) {
+export function ListPage<T>({
+  header,
+  empty,
+  data,
+  keyExtractor,
+  renderItem,
+  ...top
+}: ListPageProps<T>) {
   const bottomInset = useScreenBottomInset()
   const render = useCallback(
     ({ item, index }: { item: T; index: number }) => (

@@ -13,7 +13,11 @@ import {
 } from '@beezyworks/design'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { type NativeScrollEvent, type NativeSyntheticEvent, useWindowDimensions } from 'react-native'
+import {
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  useWindowDimensions,
+} from 'react-native'
 
 import { GlassPill } from '@/components/GlassPill'
 import { simanHref } from '@/lib/navigation/hrefs'
@@ -61,7 +65,12 @@ const READING_LINE = 120
  * and a comment lights its dibur hamaschil in the text.
  */
 export function PageReaderScreen() {
-  const params = useLocalSearchParams<{ sefer: string; siman: string; seif?: string; sk?: string }>()
+  const params = useLocalSearchParams<{
+    sefer: string
+    siman: string
+    seif?: string
+    sk?: string
+  }>()
   const sefer = params.sefer
   const siman = Number(params.siman)
   const chelek = chelekOf(sefer)
@@ -85,7 +94,10 @@ export function PageReaderScreen() {
     if (on && !on.includes('mb')) s.toggleWork('oc', 'mb')
   }, [sefer])
 
-  const back = useCallback(() => (router.canGoBack() ? router.back() : router.replace('/')), [router])
+  const back = useCallback(
+    () => (router.canGoBack() ? router.back() : router.replace('/')),
+    [router],
+  )
   // The Mishna Berura is a panel here, so the switch is between the Shulchan Aruch and the Aruch HaShulchan.
   const works = useMemo(() => worksOf(chelek).filter((w) => w !== 'mb'), [chelek])
   const available = useMemo(() => new Set(worksWithSiman(chelek, siman)), [chelek, siman])
@@ -113,7 +125,12 @@ export function PageReaderScreen() {
       {nav}
       <Stack grow width={0} direction="row" align="center" justify="end" gap="sm">
         {actions}
-        <GlassIconButton inline name="text-size" accessibilityLabel="Appearance" onPress={() => router.push('/appearance')} />
+        <GlassIconButton
+          inline
+          name="text-size"
+          accessibilityLabel="Appearance"
+          onPress={() => router.push('/appearance')}
+        />
       </Stack>
     </Stack>
   )
@@ -221,7 +238,12 @@ function PageBody({
     if (!seif || (seif <= 1 && !sk)) return
     setCurrent(seif)
     if (sk)
-      setFocus({ comments: [{ key: commentKey('mb', sk.seif, sk.sk), work: 'mb' }], seif: sk.seif, from: 'text', n: ++taps.current })
+      setFocus({
+        comments: [{ key: commentKey('mb', sk.seif, sk.sk), work: 'mb' }],
+        seif: sk.seif,
+        from: 'text',
+        n: ++taps.current,
+      })
     let tries = 0
     let settled = false
     const timer = setInterval(() => {
@@ -266,13 +288,23 @@ function PageBody({
   // A marker or words in the text: the comment of every work on them, each in its panel.
   const onPressSpans = useCallback(
     (seif: number, spans: SpanAnchor[]) =>
-      setFocus({ comments: spans.map((s) => ({ key: s.key, work: s.work })), seif, from: 'text', n: ++taps.current }),
+      setFocus({
+        comments: spans.map((s) => ({ key: s.key, work: s.work })),
+        seif,
+        from: 'text',
+        n: ++taps.current,
+      }),
     [],
   )
   // A comment in a panel: its dibur hamaschil, in the text.
   const onPressComment = useCallback(
     (work: string, c: Comment) => {
-      setFocus({ comments: [{ key: commentKey(work, c.seif, c.sk), work }], seif: c.seif, from: 'panel', n: ++taps.current })
+      setFocus({
+        comments: [{ key: commentKey(work, c.seif, c.sk), work }],
+        seif: c.seif,
+        from: 'panel',
+        n: ++taps.current,
+      })
       if (c.seif !== reading.current) scrollToKeys(['body', `seif:${c.seif}`], 0, 60)
     },
     [scrollToKeys],
@@ -287,7 +319,10 @@ function PageBody({
   )
   const pickSiman = useCallback(() => {
     setGridOpen(false)
-    sheet.show({ title: seferName(chelek), content: <SimanPicker sefer={chelek} siman={siman} onPick={goSiman} /> })
+    sheet.show({
+      title: seferName(chelek),
+      content: <SimanPicker sefer={chelek} siman={siman} onPick={goSiman} />,
+    })
   }, [sheet, chelek, siman, goSiman])
 
   const at = seifim.indexOf(current)
@@ -300,9 +335,16 @@ function PageBody({
         ? () => router.replace(simanHref(sefer, nextSiman))
         : undefined
   const onPrevious =
-    at > 0 ? () => scrollToSeif(seifim[at - 1]) : prevSiman ? () => router.replace(simanHref(sefer, prevSiman)) : undefined
+    at > 0
+      ? () => scrollToSeif(seifim[at - 1])
+      : prevSiman
+        ? () => router.replace(simanHref(sefer, prevSiman))
+        : undefined
 
-  const location = useMemo(() => ({ sefer: bundle.sefer, siman, seif: current }), [bundle.sefer, siman, current])
+  const location = useMemo(
+    () => ({ sefer: bundle.sefer, siman, seif: current }),
+    [bundle.sefer, siman, current],
+  )
   const maxed = Object.entries(modes).find(([, m]) => m === 'max')?.[0]
   // A maximized panel folds its neighbours: the other column beside the text, or the band's other columns.
   const modeOf = (p: Panel, place: PanelPlace): PanelMode => {
@@ -331,7 +373,10 @@ function PageBody({
     if (!p) return null
     const mode = modeOf(p, place)
     return (
-      <Stack width={mode === 'min' ? undefined : mode === 'max' ? '50%' : '24%'} background={SemanticColor.SurfaceCard}>
+      <Stack
+        width={mode === 'min' ? undefined : mode === 'max' ? '50%' : '24%'}
+        background={SemanticColor.SurfaceCard}
+      >
         {panel(p, place)}
       </Stack>
     )
@@ -371,7 +416,11 @@ function PageBody({
         <Stack paddingHorizontal="lg" paddingTop="xs" paddingBottom="sm">
           <ChipScroller rtl gap="xs" padding="none">
             {hasEnglish ? (
-              <LayerChip label="English" selected={english} onPress={() => toggleWork(chelek, ENGLISH)} />
+              <LayerChip
+                label="English"
+                selected={english}
+                onPress={() => toggleWork(chelek, ENGLISH)}
+              />
             ) : null}
             {present.map((w) => (
               <LayerChip
@@ -390,9 +439,23 @@ function PageBody({
         <Stack grow height={0} direction="rowReverse" gap={1}>
           {flank(layout.right, 'right')}
           <Stack grow width={0} background={SemanticColor.SurfaceBackground}>
-            <ScrollStack scrollRef={scrollRef} padding="lg" gap="md" onScroll={onScroll} scrollEventThrottle={64}>
-              <Stack gap="md" maxWidth={alone ? 820 : undefined} alignSelf={alone ? 'center' : undefined}>
-                <Touchable accessibilityRole="button" accessibilityLabel="Choose a siman" onPress={pickSiman}>
+            <ScrollStack
+              scrollRef={scrollRef}
+              padding="lg"
+              gap="md"
+              onScroll={onScroll}
+              scrollEventThrottle={64}
+            >
+              <Stack
+                gap="md"
+                maxWidth={alone ? 820 : undefined}
+                alignSelf={alone ? 'center' : undefined}
+              >
+                <Touchable
+                  accessibilityRole="button"
+                  accessibilityLabel="Choose a siman"
+                  onPress={pickSiman}
+                >
                   <Stack gap="xs">
                     <Stack direction="row" justify="end">
                       <Text variant="titleLarge" bold>{`סימן ${formatGematriya(siman)}`}</Text>
@@ -415,7 +478,9 @@ function PageBody({
                       index={index}
                       english={english}
                       marked={marked.has(u.n)}
-                      activeKeys={focus?.seif === u.n ? focus.comments.map((c) => c.key) : undefined}
+                      activeKeys={
+                        focus?.seif === u.n ? focus.comments.map((c) => c.key) : undefined
+                      }
                       onPressLabel={scrollToSeif}
                       onPressSpans={onPressSpans}
                       register={register}
@@ -435,15 +500,34 @@ function PageBody({
             gap={1}
           >
             {band.map(({ p, mode }) => (
-              <Stack key={p.id} grow={mode !== 'min'} width={mode === 'min' ? undefined : 0} background={SemanticColor.SurfaceCard}>
+              <Stack
+                key={p.id}
+                grow={mode !== 'min'}
+                width={mode === 'min' ? undefined : 0}
+                background={SemanticColor.SurfaceCard}
+              >
                 {panel(p, 'bottom')}
               </Stack>
             ))}
           </Stack>
         ) : null}
         {gridOpen ? (
-          <Stack position="absolute" top="sm" left="none" right="none" align="center" zIndex={10} paddingHorizontal="md">
-            <SeifGrid siman={siman} seif={current} seifim={seifim} marked={marked} onSeif={scrollToSeif} />
+          <Stack
+            position="absolute"
+            top="sm"
+            left="none"
+            right="none"
+            align="center"
+            zIndex={10}
+            paddingHorizontal="md"
+          >
+            <SeifGrid
+              siman={siman}
+              seif={current}
+              seifim={seifim}
+              marked={marked}
+              onSeif={scrollToSeif}
+            />
           </Stack>
         ) : null}
       </Stack>
@@ -502,7 +586,9 @@ const PageSeif = React.memo(function PageSeif({
         activeKeys={activeKeys}
         words={seifWords('page', sefer, siman, unit.n)}
       />
-      {english && unit.en ? <EnglishText text={unit.en} rule={SemanticColor.AccentPrimary} /> : null}
+      {english && unit.en ? (
+        <EnglishText text={unit.en} rule={SemanticColor.AccentPrimary} />
+      ) : null}
     </Stack>
   )
 })

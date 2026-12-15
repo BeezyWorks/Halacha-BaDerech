@@ -16,7 +16,13 @@ export function BookmarkButton({ location, glass }: { location: SeifLocation; gl
     <IconButton
       {...(glass ? glassIcon : null)}
       name={isBookmarked ? 'bookmark' : 'bookmark-outline'}
-      color={isBookmarked ? SemanticColor.AccentPrimary : glass ? SemanticColor.TextAccent : SemanticColor.TextSecondary}
+      color={
+        isBookmarked
+          ? SemanticColor.AccentPrimary
+          : glass
+            ? SemanticColor.TextAccent
+            : SemanticColor.TextSecondary
+      }
       accessibilityLabel={isBookmarked ? 'Remove bookmark' : 'Bookmark this seif'}
       onPress={() => toggleBookmark(location)}
     />

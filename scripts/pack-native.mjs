@@ -13,7 +13,15 @@
  * Usage: node scripts/pack-native.mjs   (after ingests and build-search)
  */
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath } from 'node:url'
@@ -22,7 +30,9 @@ import { deflateSync } from 'node:zlib'
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const CONTENT = join(ROOT, 'public/content')
 const OUT = join(ROOT, 'assets/content')
-const catalog = JSON.parse(readFileSync(join(ROOT, 'src/features/halacha/data/catalog.json'), 'utf8'))
+const catalog = JSON.parse(
+  readFileSync(join(ROOT, 'src/features/halacha/data/catalog.json'), 'utf8'),
+)
 
 const walk = (dir) =>
   existsSync(dir)
@@ -58,7 +68,9 @@ function pack(name, files) {
 mkdirSync(OUT, { recursive: true })
 const packed = [pack('common', [join(CONTENT, 'sources.json')])]
 for (const sefer of catalog.sefarim) {
-  packed.push(pack(sefer.id, [...walk(join(CONTENT, sefer.id)), ...walk(join(CONTENT, 'search', sefer.id))]))
+  packed.push(
+    pack(sefer.id, [...walk(join(CONTENT, sefer.id)), ...walk(join(CONTENT, 'search', sefer.id))]),
+  )
 }
 
 const lines = packed.map(
@@ -73,4 +85,6 @@ ${lines.join('\n')}
 }
 `,
 )
-console.log(`${(packed.reduce((n, p) => n + p.size, 0) / 1e6).toFixed(1)} MB in ${packed.length} files`)
+console.log(
+  `${(packed.reduce((n, p) => n + p.size, 0) / 1e6).toFixed(1)} MB in ${packed.length} files`,
+)

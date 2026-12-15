@@ -1,4 +1,11 @@
-import { GlassBackButton, GlassSurface, RtlScope, SemanticColor, Stack, Text } from '@beezyworks/design'
+import {
+  GlassBackButton,
+  GlassSurface,
+  RtlScope,
+  SemanticColor,
+  Stack,
+  Text,
+} from '@beezyworks/design'
 import { useRouter } from 'expo-router'
 import React from 'react'
 
@@ -47,11 +54,7 @@ export function PageTop({ title, subtitle, caption, rtl, compact }: PageTopProps
   return (
     <Stack gap="md">
       <Stack direction="row" align="center" justify="spaceBetween">
-        <GlassBackButton
-          inline
-          accessibilityLabel="Back"
-          onPress={back}
-        />
+        <GlassBackButton inline accessibilityLabel="Back" onPress={back} />
         {caption ? (
           <Text variant="label" color={SemanticColor.TextSecondary}>
             {caption}

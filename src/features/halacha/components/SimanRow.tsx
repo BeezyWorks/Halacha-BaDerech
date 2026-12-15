@@ -21,7 +21,11 @@ export function SimanRow({ entry, isLast }: { entry: SimanEntry; isLast?: boolea
       dimmed={!entry.covered}
       showChevron
       isLast={isLast}
-      onPress={entry.covered ? () => router.push(simanHref(openSefer(chelek, preferred, entry.n), entry.n)) : undefined}
+      onPress={
+        entry.covered
+          ? () => router.push(simanHref(openSefer(chelek, preferred, entry.n), entry.n))
+          : undefined
+      }
     />
   )
 }

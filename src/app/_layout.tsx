@@ -35,7 +35,10 @@ function RootNavigator() {
           {/* Plain screens rather than full-screen modals: a native modal gives the safe area no top
               inset, which put their close buttons under the status bar. Search fades in over Home with
               its field where Home's was, so the field seems to stay put while the results arrive. */}
-          <Stack.Screen name="appearance" options={{ animation: 'slide_from_bottom', gestureDirection: 'vertical' }} />
+          <Stack.Screen
+            name="appearance"
+            options={{ animation: 'slide_from_bottom', gestureDirection: 'vertical' }}
+          />
           <Stack.Screen name="search" options={{ animation: 'fade', animationDuration: 220 }} />
         </Stack>
       </SheetRoot>

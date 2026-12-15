@@ -101,8 +101,17 @@ export function SheetRoot({
         <Wrapper>
           {children}
           {config ? (
-            <BottomSheetModal fullScreen title={config.title} titleNode={config.titleNode} headerRight={config.headerRight}>
-              {config.scroll === false ? config.content : <ScrollStack>{config.content}</ScrollStack>}
+            <BottomSheetModal
+              fullScreen
+              title={config.title}
+              titleNode={config.titleNode}
+              headerRight={config.headerRight}
+            >
+              {config.scroll === false ? (
+                config.content
+              ) : (
+                <ScrollStack>{config.content}</ScrollStack>
+              )}
             </BottomSheetModal>
           ) : null}
           {overlay ? (

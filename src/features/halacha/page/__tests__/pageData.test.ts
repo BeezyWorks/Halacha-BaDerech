@@ -20,7 +20,13 @@ describe('mergePage', () => {
     const p = mergePage(sa, mb)
     expect(p.units[0].anchors?.map((a) => a.work)).toEqual(['tureiZahav', 'mb'])
     expect(Object.keys(p.comments).sort()).toEqual(['biurHalacha', 'mb', 'tureiZahav'])
-    expect(p.comments.mb[0]).toEqual({ seif: 1, sk: 1, label: 'א', dh: 'כארי', text: 'כי לכך נברא' })
+    expect(p.comments.mb[0]).toEqual({
+      seif: 1,
+      sk: 1,
+      label: 'א',
+      dh: 'כארי',
+      text: 'כי לכך נברא',
+    })
   })
 
   it('is the Shulchan Aruch alone without an MB bundle', () => {

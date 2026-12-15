@@ -1,11 +1,4 @@
-import {
-  ScrollStack,
-  SemanticColor,
-  SplitPane,
-  Stack,
-  Text,
-  Touchable,
-} from '@beezyworks/design'
+import { ScrollStack, SemanticColor, SplitPane, Stack, Text, Touchable } from '@beezyworks/design'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 
 import { usePreferencesStore } from '../../settings/store/preferencesStore'
@@ -141,7 +134,12 @@ export function CommentaryPanel({
                   accessibilityLabel={`Go to ${nameOf(work)}`}
                   onPress={() => jump(key)}
                 >
-                  <Stack paddingHorizontal="md" paddingVertical="xs" radius="full" background={color?.tint}>
+                  <Stack
+                    paddingHorizontal="md"
+                    paddingVertical="xs"
+                    radius="full"
+                    background={color?.tint}
+                  >
                     <Text variant="label" bold color={color?.text}>
                       {nameOf(work)}
                     </Text>
@@ -211,7 +209,11 @@ export function CommentaryPanel({
                           {`${c.dh} `}
                         </Text>
                       ) : null}
-                      {words ? <Words {...words} text={c.text} style={COMMENT_STYLE} onPress={press} /> : c.text}
+                      {words ? (
+                        <Words {...words} text={c.text} style={COMMENT_STYLE} onPress={press} />
+                      ) : (
+                        c.text
+                      )}
                     </Text>
                   </Stack>
                 )

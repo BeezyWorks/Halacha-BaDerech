@@ -61,7 +61,9 @@ function useTextHits(query: string): Record<string, Hit[]> | undefined {
       const out: Record<string, Hit[]> = {}
       for (const g of GROUPS) {
         const lists = await Promise.all(g.sefarim.map((s) => searchSefer(s, words)))
-        out[g.id] = lists.flatMap((ids, i) => ids.map((id) => ({ sefer: g.sefarim[i], ...fromUnitId(id) })))
+        out[g.id] = lists.flatMap((ids, i) =>
+          ids.map((id) => ({ sefer: g.sefarim[i], ...fromUnitId(id) })),
+        )
       }
       if (!cancelled) setHits(out)
     }, 250)
@@ -85,7 +87,11 @@ function HitRow({ hit, words }: { hit: Hit; words: string[] }) {
     <Touchable
       accessibilityRole="link"
       onPress={() =>
-        router.push(mb ? simanHref('mb', hit.siman, undefined, hit.n) : simanHref(hit.sefer, hit.siman, hit.n))
+        router.push(
+          mb
+            ? simanHref('mb', hit.siman, undefined, hit.n)
+            : simanHref(hit.sefer, hit.siman, hit.n),
+        )
       }
     >
       <Stack gap="xs" padding="sm" radius="md" background={SemanticColor.SurfaceCard} shadow="card">
@@ -144,7 +150,11 @@ function Group({
               <Text variant="label" bold color={SemanticColor.TextAccent}>
                 {all ? 'Show less' : `Show ${more} more`}
               </Text>
-              <Icon name={all ? 'chevron-up' : 'chevron-down'} size={14} color={SemanticColor.TextAccent} />
+              <Icon
+                name={all ? 'chevron-up' : 'chevron-down'}
+                size={14}
+                color={SemanticColor.TextAccent}
+              />
             </Stack>
           </Touchable>
         </Stack>
@@ -167,7 +177,8 @@ export function SearchScreen() {
   const entries = useSimanEntries(ALL_SEFARIM, trimmed.length > 1)
   const scope = useMemo(() => ALL_SEFARIM.map((id) => ({ id })), [])
   const headings = useMemo(
-    () => (trimmed.length > 1 && !ref ? searchSimanim(trimmed, scope, entries).simanim.slice(0, 6) : []),
+    () =>
+      trimmed.length > 1 && !ref ? searchSimanim(trimmed, scope, entries).simanim.slice(0, 6) : [],
     [trimmed, ref, scope, entries],
   )
   const hilchos = useMemo(
@@ -182,7 +193,8 @@ export function SearchScreen() {
     [trimmed],
   )
   const noteHits = useMemo(
-    () => (trimmed ? notes.filter((n) => n.text.toLowerCase().includes(trimmed.toLowerCase())) : []),
+    () =>
+      trimmed ? notes.filter((n) => n.text.toLowerCase().includes(trimmed.toLowerCase())) : [],
     [notes, trimmed],
   )
 
@@ -195,7 +207,14 @@ export function SearchScreen() {
   return (
     <Screen width="content">
       {/* Laid out as Home's top row, so the field stays where it was as this screen fades in. */}
-      <Stack direction="row" align="center" gap="sm" paddingHorizontal="md" paddingTop="md" paddingBottom="sm">
+      <Stack
+        direction="row"
+        align="center"
+        gap="sm"
+        paddingHorizontal="md"
+        paddingTop="md"
+        paddingBottom="sm"
+      >
         <Stack grow width={0}>
           <SearchField
             autoFocus
@@ -215,21 +234,36 @@ export function SearchScreen() {
       {/* The filters wrap, right to left with All first. */}
       <Stack direction="rowReverse" wrap gap="xs" paddingHorizontal="md" paddingBottom="xs">
         {chips.map((c) => (
-          <Chip key={c.id} label={c.label} selected={filter === c.id} onPress={() => setFilter(c.id)} />
+          <Chip
+            key={c.id}
+            label={c.label}
+            selected={filter === c.id}
+            onPress={() => setFilter(c.id)}
+          />
         ))}
       </Stack>
       <ScrollStack padding="md" gap="lg" keyboardShouldPersistTaps="handled">
         <RtlScope>
           <Stack gap="lg">
             {ref ? (
-              <ListRow rtl title={`Go to ${seifLabel(ref)}`} showChevron onPress={() => router.push(hrefFor(ref))} />
+              <ListRow
+                rtl
+                title={`Go to ${seifLabel(ref)}`}
+                showChevron
+                onPress={() => router.push(hrefFor(ref))}
+              />
             ) : null}
             {filter === 'all' && (headings.length || hilchos.length) ? (
               <Stack gap="xs">
                 <Text variant="label" bold color={SemanticColor.TextSecondary} align="right">
                   Headings
                 </Text>
-                <Stack background={SemanticColor.SurfaceCard} radius="lg" paddingHorizontal="md" shadow="card">
+                <Stack
+                  background={SemanticColor.SurfaceCard}
+                  radius="lg"
+                  paddingHorizontal="md"
+                  shadow="card"
+                >
                   {hilchos.map(({ chelek, i, h }, n) => (
                     <ListRow
                       key={`${chelek}/${i}`}
@@ -285,7 +319,11 @@ export function SearchScreen() {
                 ))}
               </Stack>
             ) : null}
-            {trimmed && hits && !ref && !Object.values(hits).some((h) => h.length) && !noteHits.length ? (
+            {trimmed &&
+            hits &&
+            !ref &&
+            !Object.values(hits).some((h) => h.length) &&
+            !noteHits.length ? (
               <Text variant="body" color={SemanticColor.TextSecondary}>
                 Nothing found.
               </Text>

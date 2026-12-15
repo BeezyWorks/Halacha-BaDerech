@@ -7,7 +7,8 @@ import { SHELVES, hilchosOf, shortHilchos } from '@/features/halacha/works'
 import { usePreferencesStore } from '@/features/settings/store/preferencesStore'
 import { hilchosHref, seferHref } from '@/lib/navigation/hrefs'
 
-const range = (from: number, to: number) => (from === to ? gematria(from) : `${gematria(from)}–${gematria(to)}`)
+const range = (from: number, to: number) =>
+  from === to ? gematria(from) : `${gematria(from)}–${gematria(to)}`
 
 /**
  * One card, as in the mockup: a strip of tabs across its top (each chelek and
@@ -25,7 +26,11 @@ export function Shelf() {
       <Stack background={SemanticColor.SurfaceCard} radius="lg" overflow="hidden" shadow="card">
         {/* Right to left: אורח חיים first. */}
         {/* Gold, as the mockup and the Today rows: the DL's ochre wash, a deeper step for the selected tab. */}
-        <Stack direction="rowReverse" background={SemanticColor.EventMinorTint} accessibilityRole="tablist">
+        <Stack
+          direction="rowReverse"
+          background={SemanticColor.EventMinorTint}
+          accessibilityRole="tablist"
+        >
           {SHELVES.map((s) => {
             const on = s.id === shelf.id
             return (
@@ -42,7 +47,11 @@ export function Shelf() {
                     paddingVertical="sm"
                     background={on ? SemanticColor.EventMinorBorder : undefined}
                   >
-                    <Icon name={s.icon} size={22} color={on ? SemanticColor.TextPrimary : SemanticColor.TextSecondary} />
+                    <Icon
+                      name={s.icon}
+                      size={22}
+                      color={on ? SemanticColor.TextPrimary : SemanticColor.TextSecondary}
+                    />
                     <Text
                       variant="caption"
                       bold={on}
@@ -59,7 +68,11 @@ export function Shelf() {
         </Stack>
         <Stack paddingHorizontal="md" paddingVertical="xs">
           {hilchos.map((h, i) => (
-            <Touchable key={`${h.title}/${h.from}`} accessibilityRole="link" onPress={() => router.push(hilchosHref(shelf.id, i))}>
+            <Touchable
+              key={`${h.title}/${h.from}`}
+              accessibilityRole="link"
+              onPress={() => router.push(hilchosHref(shelf.id, i))}
+            >
               <Stack
                 direction="rowReverse"
                 align="center"

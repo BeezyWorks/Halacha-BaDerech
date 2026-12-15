@@ -1,4 +1,13 @@
-import { Grid, RtlScope, SearchField, SemanticColor, Stack, Text, Touchable, formatGematriya } from '@beezyworks/design'
+import {
+  Grid,
+  RtlScope,
+  SearchField,
+  SemanticColor,
+  Stack,
+  Text,
+  Touchable,
+  formatGematriya,
+} from '@beezyworks/design'
 import React, { useMemo, useState } from 'react'
 
 import { isCovered } from '../coverage'
@@ -30,7 +39,15 @@ function sectionsOf(sefer: string): Section[] {
 }
 
 /** The siman picker (in the sheet): type a siman to go to it, or pick one from its hilchos. */
-export function SimanPicker({ sefer, siman, onPick }: { sefer: string; siman: number; onPick: (n: number) => void }) {
+export function SimanPicker({
+  sefer,
+  siman,
+  onPick,
+}: {
+  sefer: string
+  siman: number
+  onPick: (n: number) => void
+}) {
   const [query, setQuery] = useState('')
   const sections = useMemo(() => sectionsOf(sefer), [sefer])
   const typed = parseSimanNumber(query.trim())
@@ -67,7 +84,13 @@ export function SimanPicker({ sefer, siman, onPick }: { sefer: string; siman: nu
                 const on = n === siman
                 const covered = isCovered(sefer, n)
                 return (
-                  <Touchable key={n} accessibilityRole="button" accessibilityLabel={`סימן ${formatGematriya(n)}`} disabled={!covered} onPress={() => onPick(n)}>
+                  <Touchable
+                    key={n}
+                    accessibilityRole="button"
+                    accessibilityLabel={`סימן ${formatGematriya(n)}`}
+                    disabled={!covered}
+                    onPress={() => onPick(n)}
+                  >
                     <Stack
                       align="center"
                       justify="center"
@@ -76,7 +99,11 @@ export function SimanPicker({ sefer, siman, onPick }: { sefer: string; siman: nu
                       opacity={covered ? 1 : 0.35}
                       background={on ? SemanticColor.AccentPrimary : SemanticColor.SurfaceHighlight}
                     >
-                      <Text variant="label" bold={on} color={on ? SemanticColor.TextOnAccent : undefined}>
+                      <Text
+                        variant="label"
+                        bold={on}
+                        color={on ? SemanticColor.TextOnAccent : undefined}
+                      >
                         {formatGematriya(n)}
                       </Text>
                     </Stack>

@@ -1,4 +1,12 @@
-import { chelekOf, hilchosAt, kitzurFor, openSefer, seferFor, workOf, worksWithSiman } from '../works'
+import {
+  chelekOf,
+  hilchosAt,
+  kitzurFor,
+  openSefer,
+  seferFor,
+  workOf,
+  worksWithSiman,
+} from '../works'
 
 describe('works', () => {
   it('maps sefarim to chelakim and works and back', () => {
