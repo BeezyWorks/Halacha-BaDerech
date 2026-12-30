@@ -279,15 +279,10 @@ function SimanBody({
   return (
     // height 0 + grow: fill what the header leaves, so the pill sits at the bottom of the screen.
     <Stack grow height={0}>
-      <ScrollStack
-        scrollRef={scrollRef}
-        padding="md"
-        gap="md"
-        onScroll={onScroll}
-        scrollEventThrottle={64}
-      >
-        {hasEnglish || layerWorks.length ? (
-          <ChipScroller rtl gap="xs">
+      {/* Outside the scroller, so the nosei keilim can be switched from anywhere in the siman. */}
+      {hasEnglish || layerWorks.length ? (
+        <Stack paddingHorizontal="md" paddingVertical="xs">
+          <ChipScroller rtl gap="xs" padding="none">
             {hasEnglish ? (
               <LayerChip
                 label="English"
@@ -305,7 +300,15 @@ function SimanBody({
               />
             ))}
           </ChipScroller>
-        ) : null}
+        </Stack>
+      ) : null}
+      <ScrollStack
+        scrollRef={scrollRef}
+        padding="md"
+        gap="md"
+        onScroll={onScroll}
+        scrollEventThrottle={64}
+      >
         <Touchable
           accessibilityRole="button"
           accessibilityLabel="Choose a siman"

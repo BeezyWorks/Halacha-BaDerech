@@ -129,7 +129,7 @@ same conventions.
   chelakim and works (sa/mb/ahs); a siman opens in the work last read in its
   chelek where that work has it.
 - Reader (`halacha/screens/ReaderScreen.tsx`, `halacha/reader/`): work switch,
-  layer chips (English is stored as the pseudo-work `english` in the
+  layer chips, fixed under the header (English is stored as the pseudo-work `english` in the
   commentary store), seifim with hairline dividers, each with its nosei keilim's
   summary, the seif viewer from a seif (above), a floating siman/seif pill with a
   seif grid and siman picker (opens at the current siman), and a link to the next siman at the end.
