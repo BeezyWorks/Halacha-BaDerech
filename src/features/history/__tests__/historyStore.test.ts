@@ -27,4 +27,15 @@ describe('recent locations', () => {
       { sefer: 'oc', siman: 2, seif: 1, at: expect.any(Number) },
     ])
   })
+
+  it('keeps one place per siman: the seif last read', () => {
+    open(1)
+    for (const seif of [1, 2, 3])
+      useHistoryStore.getState().setLastLocation({ sefer: 'oc', siman: 2, seif })
+    const { recentLocations } = useHistoryStore.getState()
+    expect(recentLocations.map((l) => [l.siman, l.seif])).toEqual([
+      [2, 3],
+      [1, 1],
+    ])
+  })
 })

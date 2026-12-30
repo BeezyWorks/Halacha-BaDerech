@@ -58,6 +58,17 @@ describe('history', () => {
     expect(history.recent).toEqual([b, c, a])
   })
 
+  it('keeps one recent place per siman, the latest', () => {
+    const early = { ...loc(1), seif: 2, at: 1 }
+    const late = { ...loc(1), seif: 7, at: 4 }
+    const merged = mergeDocs(
+      null,
+      makeDoc({ history: { recent: [early] } }),
+      makeDoc({ history: { recent: [late] } }),
+    )
+    expect(merged.history.recent).toEqual([late])
+  })
+
   it('caps the recent list', () => {
     const recent = (from: number) =>
       [0, 1, 2, 3, 4].map((i) => ({ ...loc(from + i), at: from + i }))

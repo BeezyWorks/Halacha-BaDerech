@@ -1,5 +1,4 @@
 import type { Bookmark } from '@/features/bookmarks/types'
-import { locationKey } from '@/features/halacha/types'
 import type { LastLocation } from '@/features/history/store/historyStore'
 import type { Note } from '@/features/notes/types'
 
@@ -156,13 +155,14 @@ function mergeScalars<T extends Record<string, unknown>>(
   return out as T
 }
 
-/** The most recent place wins; the recent list is both sides' places, newest first. */
+/** The most recent place wins; the recent list is both sides' places, one per siman (as
+ * the history store keeps them), newest first. */
 function mergeHistory(local: SyncDoc['history'], remote: SyncDoc['history']): SyncDoc['history'] {
   const last =
     (remote.last?.at ?? 0) > (local.last?.at ?? 0) ? remote.last : (local.last ?? remote.last)
   const byKey = new Map<string, LastLocation>()
   for (const l of [...local.recent, ...remote.recent]) {
-    const key = locationKey(l)
+    const key = `${l.sefer}/${l.siman}`
     const seen = byKey.get(key)
     if (!seen || (l.at ?? 0) > (seen.at ?? 0)) byKey.set(key, l)
   }
