@@ -2,6 +2,7 @@ import { NoteBar } from '@beezyworks/design'
 import React, { useMemo } from 'react'
 
 import type { SeifLocation } from '../../halacha/types'
+import { deleteNote } from '../deleteNote'
 import { seifNoteOf, useNotesStore } from '../store/notesStore'
 
 /**
@@ -41,7 +42,7 @@ export function SeifNoteBar({
       noteKey={`${location.sefer}/${location.siman}/${location.seif}`}
       onSave={save}
       onDraftChange={save}
-      onDelete={() => setSeifNote(location, '')}
+      onDelete={() => note && deleteNote(note)}
       editing={editing}
       onEditingChange={onEditingChange}
       showAdd={showAdd}

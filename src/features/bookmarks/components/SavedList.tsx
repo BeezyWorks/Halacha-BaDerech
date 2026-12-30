@@ -4,8 +4,10 @@ import React from 'react'
 
 import { GlassPanel } from '@/components/GlassPanel'
 import { hrefFor } from '@/lib/navigation/hrefs'
+import { deleteNote } from '../../notes/deleteNote'
 import { useNotesStore } from '../../notes/store/notesStore'
 import { type SeifLocation, seifLabel } from '../../halacha/types'
+import { deleteBookmark } from '../deleteBookmark'
 import { LocationRow } from './LocationRow'
 import { useBookmarksStore } from '../store/bookmarksStore'
 
@@ -15,32 +17,30 @@ const label = seifLabel
 export function SavedList() {
   const router = useRouter()
   const bookmarks = useBookmarksStore((s) => s.bookmarks)
-  const removeBookmark = useBookmarksStore((s) => s.removeBookmark)
   const notes = useNotesStore((s) => s.notes)
-  const removeNote = useNotesStore((s) => s.removeNote)
   const open = (l: SeifLocation) => router.push(hrefFor(l))
 
   return (
     <>
-      <GlassPanel title="סימניות">
+      <GlassPanel title="Bookmarks">
         {bookmarks.length === 0 ? (
-          <Empty>Tap a seif, then the bookmark icon.</Empty>
+          <Empty>Tap the bookmark at the top of the reader to save your place.</Empty>
         ) : (
           bookmarks.map((b, i) => (
             <LocationRow
               key={b.id}
               title={label(b.location)}
               onPress={() => open(b.location)}
-              onDelete={() => removeBookmark(b.id)}
+              onDelete={() => deleteBookmark(b)}
               deleteLabel="Remove bookmark"
               isLast={i === bookmarks.length - 1}
             />
           ))
         )}
       </GlassPanel>
-      <GlassPanel title="הערות">
+      <GlassPanel title="Notes">
         {notes.length === 0 ? (
-          <Empty>Tap a seif to add a note.</Empty>
+          <Empty>Tap the letter at the start of a סעיף, then the note button.</Empty>
         ) : (
           notes.map((n, i) => (
             <LocationRow
@@ -48,7 +48,7 @@ export function SavedList() {
               title={label(n.location)}
               subtitle={n.text}
               onPress={() => open(n.location)}
-              onDelete={() => removeNote(n.id)}
+              onDelete={() => deleteNote(n)}
               deleteLabel="Delete note"
               isLast={i === notes.length - 1}
             />

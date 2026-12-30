@@ -10,6 +10,7 @@ import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-c
 import { AccountHost } from '@/features/account/components/AccountPrompts'
 import { DictionaryRoot } from '@/features/dictionary/DictionaryRoot'
 import { SheetRoot } from '@/features/sheet/SheetRoot'
+import { ToastRoot } from '@/features/toast/ToastRoot'
 import { ThemeRoot } from '@/navigation/ThemeRoot'
 
 function RootNavigator() {
@@ -44,6 +45,7 @@ function RootNavigator() {
           <Stack.Screen name="search" options={{ animation: 'fade', animationDuration: 220 }} />
         </Stack>
       </SheetRoot>
+      <ToastRoot />
     </ThemeProvider>
   )
 }

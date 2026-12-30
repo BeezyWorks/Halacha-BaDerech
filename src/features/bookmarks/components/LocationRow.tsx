@@ -28,19 +28,10 @@ export function LocationRow({
   return (
     <Stack>
       <Stack direction="row" align="center" gap="sm" paddingVertical="sm">
-        <IconButton
-          name="delete"
-          size={18}
-          color={SemanticColor.TextSecondary}
-          accessibilityLabel={deleteLabel}
-          onPress={onDelete}
-        />
-        <Stack grow>
+        <Stack grow width={0}>
           <Touchable onPress={onPress} accessibilityRole="button" accessibilityLabel={title}>
             <Stack gap="xs" paddingVertical="xs">
-              <Text variant="itemHeader" align="right">
-                {title}
-              </Text>
+              <Text variant="itemHeader">{title}</Text>
               {subtitle ? (
                 <Text variant="detail" numberOfLines={2}>
                   {subtitle}
@@ -49,6 +40,13 @@ export function LocationRow({
             </Stack>
           </Touchable>
         </Stack>
+        <IconButton
+          name="delete"
+          size={18}
+          color={SemanticColor.TextSecondary}
+          accessibilityLabel={deleteLabel}
+          onPress={onDelete}
+        />
       </Stack>
       {isLast ? null : <Divider />}
     </Stack>

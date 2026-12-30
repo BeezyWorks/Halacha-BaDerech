@@ -11,6 +11,8 @@ interface NotesState {
   addNote: (location: SeifLocation, text: string) => string
   updateNote: (id: string, text: string) => void
   removeNote: (id: string) => void
+  /** Puts a deleted note back where it was (undo). */
+  restoreNote: (note: Note) => void
   /** The seif's note (see `seifNoteOf`) set to `text`: written, edited, or removed when empty. */
   setSeifNote: (location: SeifLocation, text: string) => void
 }
@@ -52,6 +54,13 @@ export const useNotesStore = create<NotesState>()(
         })),
 
       removeNote: (id) => set((s) => ({ notes: s.notes.filter((n) => n.id !== id) })),
+
+      restoreNote: (note) =>
+        set((s) =>
+          s.notes.some((n) => n.id === note.id)
+            ? s
+            : { notes: [...s.notes, note].sort((a, b) => b.createdAt - a.createdAt) },
+        ),
 
       setSeifNote: (location, text) =>
         set((s) => {

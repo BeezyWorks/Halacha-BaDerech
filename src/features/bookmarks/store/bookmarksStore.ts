@@ -9,6 +9,8 @@ import type { Bookmark } from '../types'
 interface BookmarksState {
   bookmarks: Bookmark[]
   removeBookmark: (id: string) => void
+  /** Puts a removed bookmark back where it was (undo). */
+  restoreBookmark: (bookmark: Bookmark) => void
   toggleBookmark: (location: SeifLocation) => void
 }
 
@@ -24,6 +26,13 @@ export const useBookmarksStore = create<BookmarksState>()(
       bookmarks: [],
 
       removeBookmark: (id) => set((s) => ({ bookmarks: s.bookmarks.filter((b) => b.id !== id) })),
+
+      restoreBookmark: (bookmark) =>
+        set((s) =>
+          s.bookmarks.some((b) => sameLocation(b.location, bookmark.location))
+            ? s
+            : { bookmarks: [...s.bookmarks, bookmark].sort((a, b) => b.createdAt - a.createdAt) },
+        ),
 
       toggleBookmark: (location) => {
         const existing = get().bookmarks.find((b) => sameLocation(b.location, location))
