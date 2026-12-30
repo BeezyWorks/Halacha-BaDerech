@@ -23,21 +23,21 @@ export function SettingsScreen() {
     <PageLayout title="Settings" compact>
       <AccountDetail />
 
-      <SettingsCard>
+      <SettingsCard rtl={false}>
         <ListRow title="Appearance" showChevron isLast onPress={() => router.push('/appearance')} />
       </SettingsCard>
 
       {NOSEI_KEILIM_SECTIONS.map(({ sefer, title }) => (
-        <SettingsCard key={sefer} title={title}>
+        <SettingsCard rtl={false} key={sefer} title={title}>
           <NoseiKeilimSettings sefer={sefer} />
         </SettingsCard>
       ))}
 
-      <SettingsCard title="Data">
+      <SettingsCard rtl={false} title="Data">
         <DataSettings />
       </SettingsCard>
 
-      <SettingsCard>
+      <SettingsCard rtl={false}>
         <ListRow
           title="About & sources"
           showChevron

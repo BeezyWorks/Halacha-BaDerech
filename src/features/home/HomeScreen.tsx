@@ -33,7 +33,7 @@ export function HomeScreen() {
   const yomi = useMemo(() => yomiFor(today), [today])
 
   return (
-    <Screen width={wide ? 'wide' : 'content'}>
+    <Screen width={wide ? 'wide' : 'content'} edgeToEdge>
       <ScrollStack
         padding={wide ? 'xl' : 'md'}
         gap={wide ? 'xl' : 'lg'}

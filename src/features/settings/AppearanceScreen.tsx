@@ -132,7 +132,7 @@ export function AppearanceScreen() {
   const commentaryKey = rashi ? RASHI : p.commentaryTypeface
 
   return (
-    <Screen width="content">
+    <Screen width="content" edgeToEdge>
       <Stack direction="row" align="center" gap="sm" paddingHorizontal="md" paddingVertical="sm">
         <GlassIconButton
           inline
@@ -146,14 +146,13 @@ export function AppearanceScreen() {
         <Preview />
       </Stack>
       <ScrollStack padding="md" gap="lg">
-        <SettingsCard title="Hebrew">
+        <SettingsCard rtl={false} title="Hebrew">
           <SettingsStackedRow title="Typeface">
             <FontSwatchPicker
               script="hebrew"
               options={HEBREW_OPTIONS}
               selectedKey={p.content.typeface}
               onSelect={(key) => p.setTypeface(key as Typeface)}
-              rtl
             />
           </SettingsStackedRow>
           {/* Ktav Rashi is one of the faces here rather than a switch of its own. */}
@@ -166,7 +165,6 @@ export function AppearanceScreen() {
                 setRashi(key === RASHI)
                 if (key !== RASHI) p.setCommentaryTypeface(key as Typeface)
               }}
-              rtl
             />
           </SettingsStackedRow>
           <SliderRow
@@ -187,7 +185,7 @@ export function AppearanceScreen() {
           />
         </SettingsCard>
 
-        <SettingsCard title="English">
+        <SettingsCard rtl={false} title="English">
           <SettingsStackedRow title="Typeface">
             <FontSwatchPicker
               script="latin"
@@ -214,7 +212,7 @@ export function AppearanceScreen() {
           />
         </SettingsCard>
 
-        <SettingsCard title="Theme">
+        <SettingsCard rtl={false} title="Theme">
           <ToggleSetting
             title="Match system theme"
             enabled={p.theme.matchSystem}
@@ -251,7 +249,7 @@ export function AppearanceScreen() {
           )}
         </SettingsCard>
 
-        <SettingsCard title="Display">
+        <SettingsCard rtl={false} title="Display">
           <ToggleSetting title="ניקוד where available" enabled={p.nikud} onSwitch={p.setNikud} />
         </SettingsCard>
       </ScrollStack>

@@ -14,6 +14,11 @@ interface ListPageProps<T> extends PageTopProps {
   renderItem: (item: T, index: number) => React.ReactElement
 }
 
+/** Clears the home indicator after the last row. Its own component: the inset comes from the `Screen` above it. */
+function BottomRoom() {
+  return <Stack height={useScreenBottomInset() + 24} />
+}
+
 /** `PageLayout`'s sibling for long lists: the same top, but the rows sit in a
  * virtualized `FlatList` (a siman list has up to 697 of them). */
 export function ListPage<T>({
@@ -24,7 +29,6 @@ export function ListPage<T>({
   renderItem,
   ...top
 }: ListPageProps<T>) {
-  const bottomInset = useScreenBottomInset()
   const render = useCallback(
     ({ item, index }: { item: T; index: number }) => (
       <Stack paddingHorizontal="md">{renderItem(item, index)}</Stack>
@@ -32,7 +36,7 @@ export function ListPage<T>({
     [renderItem],
   )
   return (
-    <Screen width="content">
+    <Screen width="content" edgeToEdge>
       <FlatList
         data={data}
         keyExtractor={keyExtractor}
@@ -47,7 +51,7 @@ export function ListPage<T>({
           </Stack>
         }
         ListEmptyComponent={empty ? <Stack padding="md">{empty}</Stack> : null}
-        ListFooterComponent={<Stack height={bottomInset + 24} />}
+        ListFooterComponent={<BottomRoom />}
       />
     </Screen>
   )

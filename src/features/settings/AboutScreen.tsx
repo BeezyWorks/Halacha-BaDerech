@@ -69,7 +69,7 @@ export function AboutScreen() {
 
   return (
     <PageLayout title="About">
-      <SettingsCard>
+      <SettingsCard rtl={false}>
         <Text variant="headline">Halacha BaDerech</Text>
         <Text variant="body">
           Shulchan Aruch with nosei keilim, Mishna Berura and Kitzur, with notes and bookmarks. Free
@@ -80,7 +80,7 @@ export function AboutScreen() {
           version's license is listed below.
         </Text>
       </SettingsCard>
-      <SettingsCard title="Support">
+      <SettingsCard rtl={false} title="Support">
         <Text variant="detail">Version {version}</Text>
         <ListRow
           title="Email feedback"
@@ -98,7 +98,7 @@ export function AboutScreen() {
         const entries = entriesFor(g.seferIds)
         if (!entries.length) return null
         return (
-          <SettingsCard key={g.id} title={g.name}>
+          <SettingsCard rtl={false} key={g.id} title={g.name}>
             {entries.map((e) => (
               <Stack key={`${e.name}|${e.versionTitle}`} gap="xs">
                 <Text variant="body">{e.name}</Text>
