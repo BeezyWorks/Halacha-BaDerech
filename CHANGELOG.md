@@ -1,3 +1,15 @@
+# [1.7.0](https://github.com/BeezyWorks/Halacha-BaDerech/compare/v1.6.0...v1.7.0) (2026-12-30)
+
+
+### Features
+
+* **dictionary:** show a held word in a floating card and fade the word ([afaed01](https://github.com/BeezyWorks/Halacha-BaDerech/commit/afaed018a2c0831451436fa12afcdf9246dabd79))
+* **reader:** bookmark from the header, link the next siman, and retry a failed load ([6d59b84](https://github.com/BeezyWorks/Halacha-BaDerech/commit/6d59b84898c44583dbf470c2074c9891c0c6f3bc))
+* **reader:** keep the nosei keilim chips in reach while scrolling ([139949b](https://github.com/BeezyWorks/Halacha-BaDerech/commit/139949bfded3052eb71573ac05089d8487f194b0))
+* **saved:** undo note and bookmark deletes, and label saved items in english ([6100ed7](https://github.com/BeezyWorks/Halacha-BaDerech/commit/6100ed7ac5a4fc28b576d19deb2b3da4764c6919))
+* **search:** recent simanim, results in batches, and clearer empty states ([5a4f212](https://github.com/BeezyWorks/Halacha-BaDerech/commit/5a4f212237fb4fb48ee70b1fa6e5ed112e2f8dfb))
+* **settings:** lay settings out left to right and scroll to the screen's edge ([d29f1d3](https://github.com/BeezyWorks/Halacha-BaDerech/commit/d29f1d31022d65a5ef501eb89770a15b7390529c))
+
 # [1.6.0](https://github.com/BeezyWorks/Halacha-BaDerech/compare/v1.5.0...v1.6.0) (2026-12-15)
 
 
