@@ -197,7 +197,7 @@ same conventions.
 
 Long-press a word (web: hold or right-click) for the shared `@beezyworks/dictionary` card (git
 submodule `packages/dictionary`, BeezyWorks/dictionary; Mikros BaDerech and the mishna app use it too).
-A small card shows the gloss, and "More" opens the full entry. Both open in `SheetRoot`'s overlay, over
+A small floating card (DL `FloatingCard`) shows the gloss and the word fades while it is open, and "More" opens the full entry. Both open in `SheetRoot`'s overlay, over
 the seif viewer if one is open. `features/dictionary/DictionaryRoot` wraps the app and its sheets
 (`SheetRoot Wrapper`). The reader engine's `Words` splits text into long-pressable spans by the
 package's token rule; `UnitText`, `CommentaryPanel` (`wordsFor`) and

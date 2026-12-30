@@ -1,5 +1,5 @@
-import { BottomSheetModal, ScrollStack, SheetHostContext } from '@beezyworks/design'
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react'
+import { BottomSheetModal, FloatingCard, ScrollStack, SheetHostContext } from '@beezyworks/design'
+import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react'
 
 export interface SheetConfig {
   title?: string
@@ -13,6 +13,8 @@ export interface SheetConfig {
   /** `showOverlay` only: full screen (a word's full dictionary entry) instead
    * of a partial sheet. */
   fullScreen?: boolean
+  /** `showOverlay` only: a small floating card over a scrim (a word's dictionary card). */
+  card?: boolean
   /** Called once the sheet has fully closed. */
   onClosed?: () => void
 }
@@ -73,16 +75,20 @@ export function SheetRoot({
   // closing it never touches the sheet beneath.
   const [overlay, setOverlay] = useState<SheetConfig>()
   const [overlayDismissed, setOverlayDismissed] = useState(false)
+  // The open overlay, read outside a state updater: its `onClosed` updates other components (the
+  // dictionary unfades its word), which React forbids while it is rendering this one.
+  const overlayRef = useRef<SheetConfig | undefined>(undefined)
   const showOverlay = useCallback((next: SheetConfig) => {
+    overlayRef.current = next
     setOverlayDismissed(false)
     setOverlay(next)
   }, [])
   const dismissOverlay = useCallback(() => setOverlayDismissed(true), [])
   const onOverlayClosed = useCallback(() => {
-    setOverlay((current) => {
-      current?.onClosed?.()
-      return undefined
-    })
+    const closing = overlayRef.current
+    overlayRef.current = undefined
+    setOverlay(undefined)
+    closing?.onClosed?.()
   }, [])
 
   const api = useMemo(
@@ -116,9 +122,13 @@ export function SheetRoot({
           ) : null}
           {overlay ? (
             <SheetHostContext.Provider value={overlayHost}>
-              <BottomSheetModal fullScreen={overlay.fullScreen} title={overlay.title}>
-                {overlay.content}
-              </BottomSheetModal>
+              {overlay.card ? (
+                <FloatingCard>{overlay.content}</FloatingCard>
+              ) : (
+                <BottomSheetModal fullScreen={overlay.fullScreen} title={overlay.title}>
+                  {overlay.content}
+                </BottomSheetModal>
+              )}
             </SheetHostContext.Provider>
           ) : null}
         </Wrapper>

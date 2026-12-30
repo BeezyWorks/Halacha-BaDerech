@@ -1,4 +1,4 @@
-import type { WordReport } from '@beezyworks/dictionary'
+import { setActiveWord, type WordReport } from '@beezyworks/dictionary'
 import { useCallback } from 'react'
 
 import { useReportIssue } from './useReportIssue'
@@ -20,7 +20,9 @@ export const shownForReport = (shown: WordReport['shown']) => {
 export function useReportDefinition() {
   const openReport = useReportIssue()
   const onReport = useCallback(
-    ({ request, shown }: WordReport) =>
+    ({ request, shown }: WordReport) => {
+      // The form replaces the card without closing it, so the word is let go here.
+      setActiveWord(null)
       openReport({
         kinds: ['other', 'text', 'definition'],
         summary: request.text,
@@ -33,7 +35,8 @@ export function useReportDefinition() {
           wordKey: request.wordKey,
           shown: shownForReport(shown),
         },
-      }),
+      })
+    },
     [openReport],
   )
   return { onReport, label: 'Report an issue' }

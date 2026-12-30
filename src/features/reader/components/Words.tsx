@@ -1,4 +1,4 @@
-import { SemanticColor, Text, type TextProps } from '@beezyworks/design'
+import { Text, type TextProps } from '@beezyworks/design'
 import {
   segmentText,
   useIsActiveWord,
@@ -45,7 +45,8 @@ interface WordProps {
   onPress?: () => void
 }
 
-/** One long-pressable word, lit while it is held and while its dictionary card is open. */
+/** One long-pressable word. While it is held, and while its card is open, it fades to half its
+ * color (as in the Siddur): no box, so nothing clips the nikud, and colored text fades in its hue. */
 const Word = React.memo(function Word({ text, wordKey, style, onLongPress, onPress }: WordProps) {
   const active = useIsActiveWord(wordKey)
   const [pressed, setPressed] = useState(false)
@@ -53,11 +54,7 @@ const Word = React.memo(function Word({ text, wordKey, style, onLongPress, onPre
   // to the native Text, and react-native-web forwards the pointer events.
   const handlers = useLongPress(onLongPress, onPress, setPressed) as unknown as TextProps
   return (
-    <Text
-      {...style}
-      highlight={active || pressed ? SemanticColor.SurfaceHighlight : style.highlight}
-      {...handlers}
-    >
+    <Text {...style} faded={active || pressed} {...handlers}>
       {text}
     </Text>
   )
