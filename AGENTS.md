@@ -132,7 +132,12 @@ same conventions.
   layer chips (English is stored as the pseudo-work `english` in the
   commentary store), seifim with hairline dividers, each with its nosei keilim's
   summary, the seif viewer from a seif (above), a floating siman/seif pill with a
-  seif grid and siman picker. Appearance settings live in `preferencesStore` (v3: theme as in
+  seif grid and siman picker (opens at the current siman), and a link to the next siman at the end.
+  The header's pill bookmarks the seif being read (`ReaderMenu bookmark`). A covered siman that
+  fails to load offers Retry (`error`, not `missing`: `hooks/useSiman`). Bookmark and note deletes
+  show Undo (`features/toast`). Screens use the DL `Screen edgeToEdge`: pin things to the bottom
+  with `useScreenBottomInset()`. The recent list keeps one place per siman and shows on the empty
+  search screen. Appearance settings live in `preferencesStore` (v3: theme as in
   Siddur, Hebrew/commentary/English type, display toggles).
 - **Tablet page** (`screens/ReaderRoute` → `PageReaderScreen`, `halacha/page/`): at >= 700pt a
   Shulchan Aruch siman opens as a page: the text in the middle, each enabled mefaresh in its own

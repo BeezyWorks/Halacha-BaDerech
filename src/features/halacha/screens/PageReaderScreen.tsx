@@ -42,6 +42,8 @@ import { type Panel, panelsFor, workOrder } from '../page/panels'
 import { usePage } from '../page/usePage'
 import { EnglishText } from '../reader/EnglishText'
 import { LayerChip } from '../reader/LayerChip'
+import { LoadError } from '../reader/LoadError'
+import { NextSiman } from '../reader/NextSiman'
 import { SimanPicker } from '../reader/SimanPicker'
 import { SeifGrid, SimanPill } from '../reader/SimanPill'
 import { ReaderMenu } from '../reader/ReaderMenu'
@@ -80,7 +82,8 @@ export function PageReaderScreen() {
   // Keep the page on screen while the next one loads.
   const shown = useRef(loaded)
   if (loaded.status !== 'loading') shown.current = loaded
-  const state = loaded.status === 'loading' ? shown.current : loaded
+  const state =
+    loaded.status === 'loading' && shown.current.status !== 'error' ? shown.current : loaded
   const setWorkFor = usePreferencesStore((s) => s.setWorkFor)
 
   useEffect(() => {
@@ -154,6 +157,8 @@ export function PageReaderScreen() {
               actionLabel="Back"
               onAction={back}
             />
+          ) : state.status === 'error' ? (
+            <LoadError onRetry={state.retry} />
           ) : null}
         </>
       )}
@@ -317,6 +322,7 @@ function PageBody({
     setGridOpen(false)
     sheet.show({
       title: seferName(chelek),
+      scroll: false,
       content: <SimanPicker sefer={chelek} siman={siman} onPick={goSiman} />,
     })
   }, [sheet, chelek, siman, goSiman])
@@ -483,6 +489,7 @@ function PageBody({
                     />
                   ))}
                 </Stack>
+                <NextSiman sefer={sefer} siman={siman} />
                 <Stack height={240} />
               </Stack>
             </ScrollStack>

@@ -9,6 +9,7 @@ import {
   Text,
   Touchable,
   formatGematriya,
+  useScreenBottomInset,
 } from '@beezyworks/design'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -33,6 +34,8 @@ import { useReaderSiman } from '../hooks/useSiman'
 import { useWorkSettings } from '../hooks/useWorkSettings'
 import { LayerChip } from '../reader/LayerChip'
 import { SeifBlock } from '../reader/SeifBlocks'
+import { LoadError } from '../reader/LoadError'
+import { NextSiman } from '../reader/NextSiman'
 import { SimanPicker } from '../reader/SimanPicker'
 import { SimanPill } from '../reader/SimanPill'
 import { ReaderMenu } from '../reader/ReaderMenu'
@@ -65,7 +68,8 @@ export function ReaderScreen() {
   // text in place instead of blanking the page.
   const shown = useRef(loaded)
   if (loaded.status !== 'loading') shown.current = loaded
-  const state = loaded.status === 'loading' ? shown.current : loaded
+  const state =
+    loaded.status === 'loading' && shown.current.status !== 'error' ? shown.current : loaded
   const router = useRouter()
   const chelek = chelekOf(sefer)
   const work = workOf(sefer)
@@ -93,7 +97,7 @@ export function ReaderScreen() {
   const available = useMemo(() => new Set(worksWithSiman(chelek, siman)), [chelek, siman])
 
   return (
-    <Screen width="reader">
+    <Screen width="reader" edgeToEdge>
       <Stack direction="row" align="center" gap="sm" paddingHorizontal="md" paddingVertical="sm">
         <GlassBackButton inline accessibilityLabel="Back" onPress={back} />
         <Stack grow width={0} align="center">
@@ -114,7 +118,7 @@ export function ReaderScreen() {
             </Text>
           )}
         </Stack>
-        <ReaderMenu sefer={sefer} siman={siman} />
+        <ReaderMenu sefer={sefer} siman={siman} bookmark />
       </Stack>
       {state.status === 'ready' ? (
         <SimanBody
@@ -132,6 +136,8 @@ export function ReaderScreen() {
           actionLabel="Back"
           onAction={back}
         />
+      ) : state.status === 'error' ? (
+        <LoadError onRetry={state.retry} />
       ) : null}
     </Screen>
   )
@@ -156,6 +162,7 @@ function SimanBody({
   const { enabled, comments } = useWorkSettings(bundle)
   const toggleWork = useCommentaryStore((s) => s.toggleWork)
   const typography = useTypography()
+  const bottomInset = useScreenBottomInset()
   const setLastLocation = useHistoryStore((s) => s.setLastLocation)
   const marked = useMarkedSeifim(bundle)
 
@@ -246,6 +253,7 @@ function SimanBody({
     setGridOpen(false)
     sheet.show({
       title: seferName(routeSefer),
+      scroll: false,
       content: <SimanPicker sefer={routeSefer} siman={siman} onPick={goSiman} />,
     })
   }, [sheet, routeSefer, siman, goSiman])
@@ -334,10 +342,19 @@ function SimanBody({
             )
           })}
         </Stack>
+        <NextSiman sefer={routeSefer} siman={siman} />
         {/* Room to scroll the last seif clear of the pill. */}
         <Stack height={120} />
       </ScrollStack>
-      <Stack position="absolute" bottom="lg" left="none" right="none" align="center">
+      <Stack
+        position="absolute"
+        bottom="lg"
+        left="none"
+        right="none"
+        align="center"
+        paddingBottom={bottomInset}
+        pointerEvents="box-none"
+      >
         <SimanPill
           siman={siman}
           seif={current}

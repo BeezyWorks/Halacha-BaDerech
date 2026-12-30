@@ -1,24 +1,41 @@
 import { useEffect, useState } from 'react'
 
 import type { SimanBundle } from '../content/types'
+import { isCovered } from '../coverage'
 import { mergePage } from '../page/pageData'
 import { simanRepository } from '../services/simanRepository'
 
+/** `missing`: the app has no text for this siman. `error`: it has, but it couldn't be loaded. */
 export type SimanState =
-  { status: 'loading' } | { status: 'missing' } | { status: 'ready'; bundle: SimanBundle }
+  | { status: 'loading' }
+  | { status: 'missing' }
+  | { status: 'error'; retry: () => void }
+  | { status: 'ready'; bundle: SimanBundle }
+
+/** What a finished load means: no bundle is only `missing` where the catalog says there is no text. */
+export function settledState(
+  sefer: string,
+  siman: number,
+  bundle: SimanBundle | null,
+  retry: () => void,
+): SimanState {
+  if (bundle) return { status: 'ready', bundle }
+  return isCovered(sefer, siman) ? { status: 'error', retry } : { status: 'missing' }
+}
 
 export function useSiman(sefer: string, siman: number): SimanState {
   const [state, setState] = useState<SimanState>({ status: 'loading' })
+  const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     let cancelled = false
     setState({ status: 'loading' })
     simanRepository.getSiman(sefer, siman).then((bundle) => {
-      if (!cancelled) setState(bundle ? { status: 'ready', bundle } : { status: 'missing' })
+      if (!cancelled) setState(settledState(sefer, siman, bundle, () => setAttempt((n) => n + 1)))
     })
     return () => {
       cancelled = true
     }
-  }, [sefer, siman])
+  }, [sefer, siman, attempt])
   return state
 }
 
@@ -32,6 +49,7 @@ export function useReaderSiman(sefer: string, siman: number): SimanState {
   const oc = sefer === 'oc' || sefer === 'mb'
   const key = oc ? 'oc' : sefer
   const [state, setState] = useState<SimanState>({ status: 'loading' })
+  const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     let cancelled = false
     setState({ status: 'loading' })
@@ -40,7 +58,7 @@ export function useReaderSiman(sefer: string, siman: number): SimanState {
       key === 'oc' ? simanRepository.getSiman('mb', siman) : Promise.resolve(undefined),
     ]).then(([bundle, mb]) => {
       if (cancelled) return
-      if (!bundle) return setState({ status: 'missing' })
+      if (!bundle) return setState(settledState(key, siman, null, () => setAttempt((n) => n + 1)))
       const page = mergePage(bundle, mb ?? undefined)
       setState({
         status: 'ready',
@@ -53,6 +71,6 @@ export function useReaderSiman(sefer: string, siman: number): SimanState {
     return () => {
       cancelled = true
     }
-  }, [key, siman])
+  }, [key, siman, attempt])
   return state
 }
