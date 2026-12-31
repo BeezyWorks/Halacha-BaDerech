@@ -14,9 +14,9 @@ const COL={T:'#FA9184',M:'#6AB3FD',B:'#B59BC9',H:'#E7A04D',E:'#45C395',S:'#9C8AE
 const cl=x=>Math.min(1,Math.max(0,x)),lerp=(a,b,t)=>a+(b-a)*t,pr=(t,s,d)=>cl((t-s)/d),io=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,out=x=>1-Math.pow(1-cl(x),3)
 const spring=(t,w=15,z=.7)=>{if(t<=0)return 0;if(z*w*t>9)return 1;const d=w*Math.sqrt(1-z*z);return 1-Math.exp(-z*w*t)*(Math.cos(d*t)+z*w/d*Math.sin(d*t))}
 const q=.625 // a beat
-window.DURATION=36.25
-const T={drop:3.75,chips:8.75,layout:12.5,phone:17.5,tap:18.75,sw:22.5,scrub:25.625,four:27.5,grid:30,end:31.25}
-const caps=[[.3,'One seif.'],[1.95,'Centuries of commentary.'],[3.75,'טורי זהב','T'],[4.375,'מגן אברהם','M'],[5,'משנה ברורה','B'],[5.625,'ביאור הלכה','H'],[6.25,'באר היטב','E'],[7.1,'All around the page.'],[8.75,'Choose your mefarshim.'],[11.25,'Swap in the ones you want.'],[12.6,'Then lay it out your way.'],[13.75,'Make one bigger.'],[15,'Tuck one away.'],[16.25,'Or give one the floor.'],[17.5,'Tap a footnote.'],[18.95,'See the mefaresh.'],[20.1,'מגן אברהם','M'],[21.35,'ביאור הלכה','H'],[22.5,'שולחן ערוך'],[23.2,'ערוך השולחן',GOLD],[24.45,'שולחן ערוך'],[25.65,'Back and forth in one tap.'],[27.5,'אורח חיים'],[28.125,'יורה דעה'],[28.75,'אבן העזר'],[29.375,'חושן משפט'],[30.05,'All of it.'],[31.2,'']]
+window.DURATION=38.75
+const T={drop:3.75,chips:8.75,layout:12.5,phone:17.5,tap:18.75,word:22.5,sw:25,scrub:28.125,four:30,grid:32.5,end:33.75}
+const caps=[[.3,'One seif.'],[1.95,'Centuries of commentary.'],[3.75,'טורי זהב','T'],[4.375,'מגן אברהם','M'],[5,'משנה ברורה','B'],[5.625,'ביאור הלכה','H'],[6.25,'באר היטב','E'],[7.1,'All around the page.'],[8.75,'Choose your mefarshim.'],[11.25,'Swap in the ones you want.'],[12.6,'Then lay it out your way.'],[13.75,'Make one bigger.'],[15,'Tuck one away.'],[16.25,'Or give one the floor.'],[17.5,'Tap a footnote.'],[18.95,'See the mefaresh.'],[20.1,'מגן אברהם','M'],[21.35,'ביאור הלכה','H'],[22.55,'Hold any word.'],[25,'שולחן ערוך'],[25.7,'ערוך השולחן',GOLD],[26.95,'שולחן ערוך'],[28.15,'Back and forth in one tap.'],[30,'אורח חיים'],[30.625,'יורה דעה'],[31.25,'אבן העזר'],[31.875,'חושן משפט'],[32.55,'All of it.'],[33.7,'']]
 const el=(k,h)=>{const e=document.createElement('div');e.className=k;e.textContent=h;document.body.append(e);return e}
 const capEls=caps.map(x=>{const e=el('cap'+(/[א-ת]/.test(x[1])?' he':''),x[1]);if(x[2])e.style.color=COL[x[2]]??x[2];return e})
 const name=el('cap','Halacha BaDerech'),tag=el('cap','The whole page, your way.'),stores=el('cap','Android · Web'),url=el('cap','halacha.baderech.app')
@@ -27,7 +27,7 @@ const K=WIDE?1.6:1;if(WIDE){dc.style.cssText='width:1500px;height:2300px';dc.wid
  name.style.top='600px';tag.style.top='732px';stores.style.top='880px';url.style.top='944px';capEls[0].style.top=capEls[1].style.top='900px'}
 const film=document.getElementById('film'),topC=document.getElementById('top')
 // wide: where the upright film sits in the frame: time, x, y, scale, stiffness
-const WC=[[-9,960,540,1.28,1],[3.75,1330,596,.74,7],[8.75,1300,596,.74,6],[12.5,1330,596,.74,6],[27.5,1330,651,.74,20],[31.0,960,450,.8,9]]
+const WC=[[-9,960,540,1.28,1],[3.75,1330,596,.74,7],[8.75,1300,596,.74,6],[12.5,1330,596,.74,6],[30,1330,651,.74,20],[33.5,960,450,.8,9]]
 const widen=t=>{const ph=t>=T.phone+.16&&t<T.four+.02;let v=WC[0].slice(1,4);for(const c of WC.slice(1)){if(t<c[0])break;const p=spring(t-c[0],c[4],.9);v=v.map((x,i)=>lerp(x,c[i+1],p))}
  if(ph){const i=spring(t-T.phone-.16,11,.85);v=[1330,540+(1-i)*160+io(pr(t,T.four-.24,.3))*1200,.53]}
  film.style.transformOrigin='540px 960px';film.style.transform=`translate(${v[0]-540}px,${v[1]-960}px) scale(${v[2]})`;film.style.clipPath=ph?'inset(0 round 96px)':'none';topC.style.transform=t<T.drop+.4?'scaleX(5)':'none'
@@ -59,7 +59,7 @@ const page=t=>{let i=TRACK.length-1;while(t<TRACK[i][0])i--;const b=TRACK[i][1],
   g.restore();if(k!=='C'){g.strokeStyle='rgba(243,235,219,.13)';g.lineWidth=1;g.strokeRect(...o)}}}
 const btn=(s,l,n=0)=>{const b=J[s].btn.filter(x=>x[0]===l)[n];return b?[b[1]+b[3]/2,b[2]+b[4]/2]:[0,0]}
 let TAPS=[]
-const dot=(x,t,s,X,Y,k=1)=>{const a=pr(t,s-.16,.12)*(1-pr(t,s+.2,.2));if(!a)return;const e=pr(t,s,.45);x.save();x.globalAlpha=a*.5;x.fillStyle=CREAM;x.beginPath();x.arc(X,Y,k*(1.35-.4*pr(t,s-.05,.1)),0,7);x.fill();if(e){x.globalAlpha=(1-e)*.8;x.strokeStyle=CREAM;x.lineWidth=k*.1;x.beginPath();x.arc(X,Y,k*(1+e*1.6),0,7);x.stroke()}x.restore()}
+const dot=(x,t,s,X,Y,k=1,hold=.2)=>{const a=pr(t,s-.16,.12)*(1-pr(t,s+hold,.2));if(!a)return;const e=pr(t,s,.45);x.save();x.globalAlpha=a*.5;x.fillStyle=CREAM;x.beginPath();x.arc(X,Y,k*(1.35-.4*pr(t,s-.05,.1)),0,7);x.fill();if(e){x.globalAlpha=(1-e)*.8;x.strokeStyle=CREAM;x.lineWidth=k*.1;x.beginPath();x.arc(X,Y,k*(1+e*1.6),0,7);x.stroke()}x.restore()}
 // ---- camera: time, page point in the middle, px per point, stiffness, tilt y, tilt x (degrees)
 const TC=[[-9,WIDE?692:770,262,2.35,1,0,0],[.02,WIDE?686:742,262,2.62,.9,5,3],[T.drop,512,760,.985,7,-13,7],[7.1,512,760,.985,3,0,0],[T.chips,610,560,1.32,6,9,5],[T.layout,512,760,.985,6,-7,4],[13.75,560,740,1.04,7,9,2],[15,500,740,1.04,7,-9,2],[16.25,512,760,.985,7,0,8]]
 const camAt=(K,t)=>{let v=[K[0][1],K[0][2],Math.log(K[0][3]),K[0][5],K[0][6]];for(const c of K.slice(1)){if(t<c[0])break;const p=spring(t-c[0],c[4],.86),n=[c[1],c[2],Math.log(c[3]),c[5],c[6]];v=v.map((x,i)=>lerp(x,n[i],p))}return{x:v[0],y:v[1],s:Math.exp(v[2]),ry:v[3],rx:v[4]}}
@@ -74,7 +74,7 @@ const PC=[[-9,195,346.6,F,9,0,0],[T.phone,176,268,8.4,1.2,0,0],[T.tap+.12,195,34
 const full=(n,a=1,dy=0)=>{g.globalAlpha=a;g.drawImage(im[n],0,dy,390,844);g.globalAlpha=1}
 const phone=t=>{
  if(t<T.sw){const C=camAt([[-9,172,276,6.2,9,0,0],[T.phone,172,274,7.6,1.4,3,2],[T.tap+.1,195,346.6,F,9,0,0]],t);place(C);g.fillStyle=BG;g.fillRect(-200,-300,900,1500);full('f1')
-  const o=spring(t-T.tap-.14,11,.86),c=spring(t-T.sw+.3,14,.95),y=(1-o)*900+c*900
+  const o=spring(t-T.tap-.14,11,.86),c=spring(t-T.word+.3,14,.95),y=(1-o)*900+c*900
   if(t>T.tap){g.fillStyle='#000';g.globalAlpha=.55*cl(o)*(1-cl(c));g.fillRect(-200,-300,900,1500);g.globalAlpha=1}
   if(o>0&&c<1){g.save();g.translate(0,y);rr(g,0,0,390,900,14);g.clip()
    const S=[['v3',-9],['v2',20],['v1',21.25]],split=322;let i=S.length-1;while(t<S[i][1])i--;const n=S[i][0],b=S[Math.max(0,i-1)][0],p=i?spring(t-S[i][1]-.05,10,.9):1,f=i?pr(t,S[i][1]+.03,.14):1
@@ -82,15 +82,21 @@ const phone=t=>{
    part(b,0,split,0,1);part(n,0,split,0,f);g.save();g.beginPath();g.rect(0,split,390,844-split);g.clip();g.fillStyle=BG;g.fillRect(0,split,390,600);if(p<.999)part(b,split,844-split,split-p*522,1);part(n,split,844-split,split+(1-p)*522,1);g.restore()
    g.restore()}
   dot(g,t,T.tap,J.v3t[0],J.v3t[1]-6,10);for(const[s,z]of[[20,T2],[21.25,T1]])dot(g,t,s,z[0],z[1],15)
+  if(t>T.word+.1){ // hold a word: it fades, and its meaning floats up
+   const s=T.word+.32,a=pr(t,s+.42,.18)*(1-pr(t,T.sw-.22,.18)),[wx,wy,ww,wh]=J.w1t,k=im.w1.width/390,[cx,cy,cw,ch]=[16,618,358,210]
+   if(a>0){g.globalAlpha=a;for(const[y,h]of[[0,612],[832,12]])g.drawImage(im.w1,0,y*k,390*k,h*k,0,y,390,h);g.fillStyle='#000';g.globalAlpha=a*.17;g.fillRect(0,612,390,220);g.globalAlpha=1}
+   const o=spring(t-s-.44,13,.72)*(1-out(pr(t,T.sw-.26,.24))),to=WIDE?462:318,Y=lerp(900,to,o)
+   if(o>.001){g.save();g.shadowColor='rgba(0,0,0,.75)';g.shadowBlur=80;g.fillStyle='#272321';rr(g,cx,Y,cw,ch,20);g.fill();g.shadowColor='transparent';rr(g,cx,Y,cw,ch,20);g.clip();g.drawImage(im.w1,cx*k,cy*k,cw*k,ch*k,cx,Y,cw,ch);g.restore();g.strokeStyle='rgba(243,235,219,.22)';g.lineWidth=.8;rr(g,cx,Y,cw,ch,20);g.stroke()}
+   dot(g,t,s,wx+ww/2,wy+wh/2,17,.75)}
   tilt(C.rx,C.ry)
  }else{ // שו"ע <-> ערוה"ש
   place({x:195,y:346.6,s:F});const e=t-T.sw,z=1+.03*Math.sin(cl(e/.5)*Math.PI)
-  let p;const A=spring(t-23.125-.03,13,.92),B=spring(t-24.375-.03,13,.92);p=A-B
+  let p;const A=spring(t-25.625-.03,13,.92),B=spring(t-26.875-.03,13,.92);p=A-B
   if(t>=T.scrub){const s=t-T.scrub;p=s<1.5?.5-.5*Math.cos(s/1.25*Math.PI*2)*1:0;p=s>1.25?0:p}
   g.fillStyle=BG;g.fillRect(-50,-100,500,1100);const X=390*(1-p)
   full('f1');g.save();g.beginPath();g.rect(X,-10,500,900);g.clip();g.fillStyle=BG;g.fillRect(X,-10,500,900);full('a1');g.restore()
   if(p>.004&&p<.996){const v=g.createLinearGradient(X-46,0,X+3,0);v.addColorStop(0,'rgba(212,175,58,0)');v.addColorStop(1,'rgba(212,175,58,.38)');g.fillStyle=v;g.fillRect(X-46,-10,49,900);g.fillStyle=GOLD;g.fillRect(X-1.2,-10,2.4,900)}
-  const b1=btn('f1','ערוה״ש'),b2=btn('a1','שו״ע');dot(g,t,23.125,b1[0],b1[1],17);dot(g,t,24.375,b2[0],b2[1],17)
+  const b1=btn('f1','ערוה״ש'),b2=btn('a1','שו״ע');dot(g,t,25.625,b1[0],b1[1],17);dot(g,t,26.875,b2[0],b2[1],17)
   tilt(0,(p-.5)*0)}
 }
 let T1=[0,0],T2=[0,0]
@@ -113,12 +119,12 @@ const icon=t=>{const e=t-T.end,p=spring(e,11,.72);if(p<=0)return;const S=500*ler
  const ry=spring(e-.98,12,.55);if(ry>0){u.save();u.globalAlpha=cl(ry)*cl(e/.14);u.translate(512,328);const z=lerp(.62,1,ry);u.scale(z,z);u.drawImage(RAYS,-512,-328);u.restore()}
  u.restore()}
 window.ready=(async()=>{await Promise.all([...document.fonts].map(f=>f.load()))
- await Promise.all(['p0','p1','p2','p3','p4','p5','c1','c2','c3','c4','m1','m2','m3','yd','eh','cm2','f1','v1','v2','v3','a1','icon'].map(async n=>{const i=new Image;i.src=`cap/${n}.png`;await i.decode();im[n]=i}))
- await Promise.all(['p5','c1','c2','c3','m1','m2','f1','a1','v3t','v1','v2','v3'].map(async n=>J[n]=await(await fetch(`cap/${n}.json`)).json()))
+ await Promise.all(['p0','p1','p2','p3','p4','p5','c1','c2','c3','c4','m1','m2','m3','yd','eh','cm2','f1','v1','v2','v3','a1','w1','icon'].map(async n=>{const i=new Image;i.src=`cap/${n}.png`;await i.decode();im[n]=i}))
+ await Promise.all(['p5','c1','c2','c3','m1','m2','f1','a1','v3t','w1t','v1','v2','v3'].map(async n=>J[n]=await(await fetch(`cap/${n}.json`)).json()))
  const mk=(c,l)=>{const m=J.v3.sup.find(s=>s[0]===l&&s[1]===c&&s[3]>70&&s[3]<330);return m?[m[2]+m[4]/2,m[3]+m[5]/2-3]:[0,0]};T2=mk('rgb(106, 179, 253)','ב');T1=mk('rgb(231, 160, 77)','א')
  TAPS=[[9.375,...btn('p5','באה"ט')],[10,...btn('p5','ביה"ל')],[11.25,...btn('p5','שע"ת')],[11.875,...btn('p5','גר"א')],[13.75,...btn('p5','Maximize the panel',0)],[14.6875,...btn('m1','Restore the panel',0)],[15,...btn('p5','Minimize the panel',1)],[16.25,...btn('m2','Maximize the panel',1)]]
  prepIcon();return 'ok'})()
-const GLOW=[[-9,'#563b68'],[3.75,COL.T],[4.375,COL.M],[5,COL.B],[5.625,COL.H],[6.25,COL.E],[7.1,'#7a5594'],[13.75,COL.T],[15,COL.M],[16.25,COL.B],[17.5,'#563b68'],[27.5,COL.B],[28.125,COL.E],[28.75,COL.H],[29.375,COL.M],[30,'#7a5594']]
+const GLOW=[[-9,'#563b68'],[3.75,COL.T],[4.375,COL.M],[5,COL.B],[5.625,COL.H],[6.25,COL.E],[7.1,'#7a5594'],[13.75,COL.T],[15,COL.M],[16.25,COL.B],[17.5,'#563b68'],[30,COL.B],[30.625,COL.E],[31.25,COL.H],[31.875,COL.M],[32.5,'#7a5594']]
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16))
 window.render=t=>{for(const x of[g,u,bg])reset(x);g.clearRect(0,0,DW,DH);u.clearRect(0,0,W,H)
  let i=GLOW.length-1;while(t<GLOW[i][0])i--;const a=hex(GLOW[Math.max(0,i-1)][1]),b=hex(GLOW[i][1]),m=pr(t,GLOW[i][0],.25),c=a.map((v,j)=>Math.round(lerp(v,b[j],m))).join(),beat=1-((t/q)%1)

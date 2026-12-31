@@ -1,6 +1,6 @@
 // node sound.mjs   The score, fully synthesized (no samples, nothing to license): a low, swung E minor groove at 96 bpm, cut to the picture.
 import fs from 'node:fs'
-const R=44100,LEN=36.25,N=Math.round(R*LEN),B=.625,BAR=2.5,DROP=3.75,END=31.25,TAU=Math.PI*2
+const R=44100,LEN=38.75,N=Math.round(R*LEN),B=.625,BAR=2.5,DROP=3.75,END=33.75,TAU=Math.PI*2
 const bus=()=>[new Float32Array(N),new Float32Array(N)],dry=bus(),wet=bus()
 let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/1073741823.5-1,hz=m=>440*2**((m-69)/12)
 const add=(t,d,f,pan=0,send=.12)=>{const s=Math.round(t*R),n=Math.round(d*R),o=dry;for(let i=0;i<n&&s+i<N;i++){if(s+i<0)continue;const v=f(i/R,i),l=v*Math.sqrt(.5*(1-pan)),r=v*Math.sqrt(.5*(1+pan));o[0][s+i]+=l;o[1][s+i]+=r;if(o===dry){wet[0][s+i]+=l*send;wet[1][s+i]+=r*send}}}
@@ -33,19 +33,19 @@ add.clean=1
 sub(0,40,3.2,.26);for(const b of[0,SW,2,2+SW,4])kick(b*B,b%2?.3:.42);snap(3*B,.4);snap(5*B,.45);reed(.1,71,1.5,.045,69);reed(1.95,66,1.3,.045,67);ep(1.95,CH[0],1.2,.05)
 {let lp=0;add(2.75,.95,x=>{const k=x/.95;lp+=(.02+.4*k*k)*(rnd()-lp);return .34*k*k*lp},0,.4)}
 kick(DROP,.9);ep(DROP,[52,55,59,62,66],1.5,.07);ride(DROP,.06)
-for(let k=0;k<11;k++){const t=DROP+k*BAR,c=k%4
+for(let k=0;k<12;k++){const t=DROP+k*BAR,c=k%4
  if(k===5){sub(t,33,2,.3);bass(t,45,1.6,.5,43);ep(t,CH[2],1.1,.08);snap(t+3*B,.4);kick(t+2*B,.6);continue} // close on the page, a finger comes down
- groove(t,c,{nokeys:k===0,ride:k>=9})}
+ groove(t,c,{nokeys:k===0,ride:k>=10})}
 // each mefaresh arrives on its own note
 ;[64,67,71,74,78].forEach((n,k)=>{const t=DROP+k*B;bell(t,n,.085,[.5,-.5,.3,-.1,-.4][k]);bell(t+.02,n+12,.03,0);kick(t,.45)})
 const tune=(t,g)=>{for(const[b,m,d,f]of[[0,71,1.2,69],[1+SW,74,.3],[2,73,.9],[3,71,.5],[3+SW,69,.3],[4,67,1.3,66],[5+SW,64,.3],[6,66,1.7,67]])reed(t+b*B,m,d*B,g,f)}
-tune(8.75,.05);tune(23.75,.06)
+tune(8.75,.05);tune(26.25,.06)
 // what fingers do on screen
-;[[9.375,900],[10,820],[11.25,980],[11.875,1060],[13.75,900],[14.6875,820],[15,760],[16.25,900],[18.75,1000],[20,1000],[21.25,1000],[23.125,900],[24.375,760]].forEach(([t,f])=>tock(t,.18,f));[[18.9,71],[20.05,74],[21.3,78]].forEach(([t,n])=>{bell(t,n,.07);bell(t+.08,n+5,.04,.3)})
+;[[9.375,900],[10,820],[11.25,980],[11.875,1060],[13.75,900],[14.6875,820],[15,760],[16.25,900],[18.75,1000],[20,1000],[21.25,1000],[22.82,900],[25.625,900],[26.875,760]].forEach(([t,f])=>tock(t,.18,f));[[18.9,71],[20.05,74],[21.3,78],[23.28,81]].forEach(([t,n])=>{bell(t,n,.07);bell(t+.08,n+5,.04,.3)})
 // panels and pages moving: short breaths of air
 const air=(t,d,g,pan=0)=>{let lp=0;add(t,d,x=>{const k=x/d;lp+=(.05+.3*Math.sin(Math.PI*k))*(rnd()-lp);return g*Math.sin(Math.PI*k)**2*lp},pan,.4)}
-for(const t of[13.75,15,16.25,17.45,23.1,24.35])air(t,.4,.22,.2);air(25.65,1.2,.2);[27.5,28.125,28.75,29.375].forEach((t,k)=>{air(t-.05,.35,.3,k%2?.6:-.6);kick(t,.6);bell(t,[64,67,71,76][k],.07,k%2?.4:-.4)})
-air(30.4,.9,.3)
+for(const t of[13.75,15,16.25,17.45,23.35,25.6,26.85])air(t,.4,.22,.2);air(28.15,1.2,.2);[30,30.625,31.25,31.875].forEach((t,k)=>{air(t-.05,.35,.3,k%2?.6:-.6);kick(t,.6);bell(t,[64,67,71,76][k],.07,k%2?.4:-.4)})
+air(32.9,.9,.3)
 // the ending: one warm chord; the sun comes up on a climb, the rays open on the snap
 kick(END,.9);sub(END,40,2.4,.34);bass(END,40,2.6,.6,38);ep(END,[52,55,59,62,66],3,.085);ride(END,.05);reed(END+.1,71,.9,.05,69)
 ;[64,66,67,71,74,78].forEach((n,k)=>bell(END+.42+k*.093,n,.05,.4-k*.16));snap(END+1.04,.42);[83,86,90].forEach((n,k)=>bell(END+1.04+k*.04,n,.035,(k-1)*.5));ep(END+1.25,[55,59,64,66,71],2.6,.05);bass(END+2.5,28+12,1.4,.4)

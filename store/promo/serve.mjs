@@ -1,7 +1,7 @@
 // node serve.mjs [port]   Plays the two films to a browser (/ upright, /wide 16:9), with the byte ranges iPhones ask for.
 // Local only; `tailscale serve --bg --https=8798 8798` puts it on the tailnet.
 import http from 'node:http';import fs from 'node:fs';import path from 'node:path'
-const films={'/':'halacha-promo.mp4','/wide':'halacha-promo-wide.mp4'},port=+(process.argv[2]??8798)
+const films={'/':'halacha-promo.mp4','/wide':'halacha-promo-wide.mp4','/v1':'halacha-promo-v1.mp4','/wide-v1':'halacha-promo-wide-v1.mp4'},port=+(process.argv[2]??8798)
 http.createServer((q,r)=>{const f=films[new URL(q.url,'http://x').pathname];if(!f){r.writeHead(404);return r.end()}
  const file=path.join(import.meta.dirname,f),size=fs.statSync(file).size,m=/^bytes=(\d*)-(\d*)$/.exec(q.headers.range??'');let a=0,b=size-1
  if(m){if(m[1]){a=+m[1];if(m[2])b=Math.min(b,+m[2])}else a=Math.max(0,size-+m[2])}

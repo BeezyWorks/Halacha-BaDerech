@@ -7,5 +7,6 @@ set -e; cd ${0:h}
 node sound.mjs & snd=$!; node film.mjs; WIDE=1 node film.mjs; wait $snd
 for p in "" w; do
  for i in 0 1 2; do echo "file '${p}part$i.mp4'"; done > out/${p}list.txt
- ffmpeg -y -loglevel error -f concat -safe 0 -i out/${p}list.txt -i out/sound.wav -c:v libx264 -crf 20 -preset slow -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -af volume=1.6dB,alimiter=limit=0.78:level=disabled -ar 48000 -c:a aac -b:a 256k -shortest -movflags +faststart halacha-promo${p:+-wide}.mp4
+ ffmpeg -y -loglevel error -f concat -safe 0 -i out/${p}list.txt -i out/sound.wav -c:v libx264 -crf 20 -preset slow -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -af volume=1.6dB,alimiter=limit=0.78:level=disabled -ar 48000 -c:a aac -b:a 256k -shortest -movflags +faststart out/new.mp4
+ mv out/new.mp4 halacha-promo${p:+-wide}.mp4
 done

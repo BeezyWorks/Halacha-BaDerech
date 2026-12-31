@@ -30,6 +30,11 @@ const D={
    await z.ev(`(()=>{const h=[...document.querySelectorAll('div,span')].filter(e=>!e.children.length&&e.textContent.trim()==='${{v1:'ביאור הלכה',v2:'מגן אברהם',v3:'משנה ברורה'}[n]}').pop();let s=h;while(s&&!(s.scrollHeight>s.clientHeight+50&&/auto|scroll/.test(getComputedStyle(s).overflowY)))s=s.parentElement;s.scrollTop+=h.getBoundingClientRect().top-${n==='v2'?258:n==='v3'?290:340};return 1})()`)
    await save(n)}
   await z.go('/ahs-oc/690',[]);await save('a1')},
+ // a held word and its definition card
+ async word(){await z.size(390,844,6);await z.go(P,[T,M,B,H,E]);const W='עומד'
+  const b=await z.ev(`(()=>{const w=document.createTreeWalker(document.body,4);while(w.nextNode()){const k=w.currentNode.data.indexOf('${W}'),y=w.currentNode.parentElement.getBoundingClientRect().y;if(k>=0&&y>200){const r=document.createRange();r.setStart(w.currentNode,k);r.setEnd(w.currentNode,k+${W.length});const b=r.getBoundingClientRect();return JSON.stringify([b.x,b.y,b.width,b.height])}}})()`),p=JSON.parse(b);put('w1t',b)
+  await z.send('input.performActions',{context:z.context,actions:[{type:'pointer',id:'t',parameters:{pointerType:'touch'},actions:[{type:'pointerMove',x:Math.round(p[0]+p[2]/2),y:Math.round(p[1]+p[3]/2)},{type:'pointerDown',button:0},{type:'pause',duration:800}]}]})
+  await sleep(2500);await paint(z,14);await save('w1');await z.send('input.releaseActions',{context:z.context})},
 }
 z.site=(await import('./lib.mjs')).SITE
 try{for(const k of want.length?want:Object.keys(D))await D[k]().catch(e=>console.log(k,'FAILED',e.message))}finally{await z.close()}
