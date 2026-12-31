@@ -1,3 +1,17 @@
+# [1.8.0](https://github.com/BeezyWorks/Halacha-BaDerech/compare/v1.7.0...v1.8.0) (2026-12-31)
+
+
+### Bug Fixes
+
+* **dictionary:** show the right meaning for unpointed words ([70d1c11](https://github.com/BeezyWorks/Halacha-BaDerech/commit/70d1c11b16827ecab3232acd3fc984b80afa541e))
+
+
+### Features
+
+* **store:** promo end card names iPhone and iPad ([5b6261a](https://github.com/BeezyWorks/Halacha-BaDerech/commit/5b6261ada5d43a2a1b13fe7f8b96e34b6e1e2ec9))
+* **store:** promo shows holding a word for its definition ([f4eed15](https://github.com/BeezyWorks/Halacha-BaDerech/commit/f4eed150ed7e6b98581fcf7672b08ffddd173298))
+* **store:** promo video, the page built one mefaresh at a time ([5e9df50](https://github.com/BeezyWorks/Halacha-BaDerech/commit/5e9df5075dd50307d23c7a7355a6207b49792bb2))
+
 # [1.7.0](https://github.com/BeezyWorks/Halacha-BaDerech/compare/v1.6.0...v1.7.0) (2026-12-30)
 
 
